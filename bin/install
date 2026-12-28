@@ -4,7 +4,7 @@
 Usage: bin/install [-n]
 
 It makes links to the instruction file, to each skill and to the reminder, and
-adds the reminder's entry to Codex's hook file. It replaces nothing that it did
+adds the reminder's entry to the hook files of Codex and Antigravity. It replaces nothing that it did
 not link. With one name already taken it stops before changing anything.
 -n prints what it would do and changes nothing.
 """
@@ -23,7 +23,8 @@ CLIENTS = (
     (".gemini/config", ".gemini/config/AGENTS.md"),
 )
 FORMER_HOME = ".config/AGENTS.md"  # where the instruction file lived before this repository
-REMIND = "/reminder/remind on-turn-start"  # how the reminder's Codex entry ends
+REMIND = "/reminder/remind "  # the reminder, as a hook entry names it after the checkout's path
+ENTRY = "instruction-reminder"  # the reminder's named entry in Antigravity's hook file
 
 
 def home(path):
@@ -58,9 +59,8 @@ def plan_link(path, target, links, taken, takeover=False):
     links.append((path, target))
 
 
-def codex_hooks(taken):
-    """The new text of Codex's hook file, or None when it needs no change."""
-    path = home(".codex/hooks.json")
+def read_json(path, taken):
+    """The text and the object of one hook file, or None when it is not a JSON object."""
     try:
         with open(path, encoding="utf-8") as f:
             text = f.read()
@@ -68,19 +68,54 @@ def codex_hooks(taken):
         text = ""
     try:
         data = json.loads(text) if text.strip() else {}
-        groups = data.setdefault("hooks", {}).setdefault("UserPromptSubmit", [])
-        commands = [handler.get("command", "") for group in groups for handler in group.get("hooks", [])]
-    except (ValueError, AttributeError, TypeError):
-        taken.append(f"{path} is not the JSON that Codex documents, so the reminder's entry cannot be added")
-        return None
-    command = tilde(REPO) + REMIND
-    if command in commands:
-        return None
-    for group in groups:  # an entry from a checkout that sat elsewhere
-        group["hooks"] = [handler for handler in group.get("hooks", []) if not handler.get("command", "").endswith(REMIND)]
-    groups[:] = [group for group in groups if group.get("hooks")]
-    groups.append({"hooks": [{"type": "command", "command": command}]})  # last, so that no trusted entry changes its place
+        if isinstance(data, dict):
+            return text, data
+    except ValueError:
+        pass
+    taken.append(f"{path} is not a JSON object, so the reminder's entry cannot be added")
+    return None
+
+
+def write_json(text, data):
     return json.dumps(data, indent=2, ensure_ascii=False) + ("\n" if text.endswith("\n") or not text else "")
+
+
+def codex_hooks(taken):
+    """The new text of Codex's hook file, or None when it needs no change."""
+    read = read_json(home(".codex/hooks.json"), taken)
+    if read is None:
+        return None
+    text, data = read
+    ending = REMIND + "codex on-turn-start"
+    command = tilde(REPO) + ending
+    try:
+        groups = data.setdefault("hooks", {}).setdefault("UserPromptSubmit", [])
+        if any(handler.get("command") == command for group in groups for handler in group.get("hooks", [])):
+            return None
+        for group in groups:  # an entry from a checkout that sat elsewhere
+            group["hooks"] = [handler for handler in group.get("hooks", []) if not handler.get("command", "").endswith(ending)]
+        groups[:] = [group for group in groups if group.get("hooks")]
+        groups.append({"hooks": [{"type": "command", "command": command}]})  # last, so that no trusted entry changes its place
+    except (AttributeError, TypeError):
+        taken.append(f"{home('.codex/hooks.json')} is not the JSON that Codex documents, so the reminder's entry cannot be added")
+        return None
+    return write_json(text, data)
+
+
+def antigravity_hooks(taken):
+    """The new text of Antigravity's hook file, or None when it needs no change."""
+    read = read_json(home(".gemini/config/hooks.json"), taken)
+    if read is None:
+        return None
+    text, data = read
+    handlers = [{"type": "command", "command": tilde(REPO) + REMIND + "antigravity on-turn-start"}]
+    entry = data.get(ENTRY)
+    if not isinstance(entry, dict):
+        entry = data[ENTRY] = {}
+    if entry.get("PreInvocation") == handlers:
+        return None
+    entry["PreInvocation"] = handlers  # the entry's other keys stay, such as "enabled": false
+    return write_json(text, data)
 
 
 def main():
@@ -106,7 +141,11 @@ def main():
             plan_link(home(os.path.join(folder, name)), os.path.join(REPO, "skills", name), links, taken)
     if ".claude" in present:
         plan_link(home(".claude/skills/instruction-reminder"), os.path.join(REPO, "reminder"), links, taken)
-    hook_text = codex_hooks(taken) if ".codex" in present else None
+    hook_files = []  # each hook file that needs the reminder's entry, with its new text and a note
+    if ".codex" in present:
+        hook_files.append((home(".codex/hooks.json"), codex_hooks(taken), ". Trust it once in Codex with /hooks"))
+    if ".gemini/config" in present:
+        hook_files.append((home(".gemini/config/hooks.json"), antigravity_hooks(taken), ""))
     wanted = {path for path, _ in links}
     dead = [
         os.path.join(home(folder), name)
@@ -134,10 +173,12 @@ def main():
             if os.path.islink(path):
                 os.remove(path)
             os.symlink(target, path)
-    if hook_text is not None:
-        print(f"install: add the reminder's entry to {tilde(home('.codex/hooks.json'))}. Trust it once in Codex with /hooks")
+    for path, hook_text, note in hook_files:
+        if hook_text is None:
+            continue
+        print(f"install: add the reminder's entry to {tilde(path)}{note}")
         if not dry_run:
-            with open(home(".codex/hooks.json"), "w", encoding="utf-8") as f:
+            with open(path, "w", encoding="utf-8") as f:
                 f.write(hook_text)
     for path in dead:
         print(f"install: remove {tilde(path)}, whose target is gone")

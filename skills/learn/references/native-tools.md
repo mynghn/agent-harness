@@ -12,7 +12,7 @@ Each client brings tools of its own for this work. Use them as advisers. No prog
 | A check of the instruction text | `/doctor prompt-audit`: instructions written for older models, references to files or commands that do not exist, and files that contradict each other | None found | None found |
 | What the loaded text and unused skills cost | `/doctor`, `/skill-doctor`, which also shows how often each skill is used, and `/context` | `/status`, for context use as a whole | `/context`, and the Customizations panel |
 | Where the user's sessions went wrong | `/insights`, a report on recent sessions. It is billed | None found | None found |
-| A capture of the correction itself | Auto memory | Memories, off by default | `/learn`, Antigravity's own command |
+| A capture of the correction itself | Auto memory | Memories, off by default | `/learn`, Antigravity's own command. A typed `/learn` always starts that command and never this skill |
 | A measured test of one lesson | `claude plugin eval`. It is billed | None found | None found |
 
 ## Recommending a tool
@@ -44,7 +44,7 @@ Every pull request ends with a session line, so that the user can return to the 
 | --- | --- | --- |
 | Claude Code | `$CLAUDE_CODE_SESSION_ID` | `claude --resume <id>`, from any directory. A fork is a subagent of that session, so the user then asks the agent to resume the fork that opened the pull request |
 | Codex | `$CODEX_SESSION_ID`, the session that started you. `$CODEX_THREAD_ID` is your own id as a spawned agent, which cannot be resumed by itself | `codex resume <id>`. The user then asks the agent to continue the agent that opened the pull request |
-| Antigravity | `$ANTIGRAVITY_CONVERSATION_ID`, if it is set | `agy --conversation <id>`. Without an id the user looks in `agy conversations list` |
+| Antigravity | `$ANTIGRAVITY_CONVERSATION_ID` | `agy --conversation <id>`, for a conversation that the `agy` program started. One from the desktop app is reopened there |
 
 If the variable is empty, write the client's name alone.
 

@@ -12,10 +12,11 @@ Read this before you change `instructions.md` or a file under `hook-prompts/`.
 - Word it plainly, without capitals for emphasis and without bold.
 - Add no line that urges persistence or a verification ritual, and none that can clash with another line. Read the whole file before you add one.
 - The clients set the outer walls. Antigravity cuts a rule file off at 24,000 bytes, and Claude Code warns from 40,000 characters. Codex's limit of 32 KiB covers a project's instruction files and not this one.
+- On Antigravity this file shares a budget of 20,000 tokens with a workspace's own rules and ranks below them. A workspace that fills the budget leaves only this file's path in context, and a block name in a hook prompt then points at nothing.
 
 ## The hook prompts
 
-A hook prompt is the user's text for one hook. The reminder shows `hook-prompts/on-turn-start.md` at the start of each turn, on Claude Code and on Codex, as extra context beside the user's prompt. A file is named for its hook, and `bin/check` refuses any other name.
+A hook prompt is the user's text for one hook. The reminder shows `hook-prompts/on-turn-start.md` at the start of each turn, on all three clients, as extra context beside the user's prompt. A file is named for its hook, and `bin/check` refuses any other name.
 
 A prompt can refer to a block of the instruction file in two ways.
 

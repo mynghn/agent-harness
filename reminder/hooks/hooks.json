@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/remind on-turn-start"
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/remind claude on-turn-start"
           }
         ]
       }

@@ -10,7 +10,7 @@ A change to the library enters only as a pull request that I merge. An agent pro
 | --- | --- |
 | `instructions.md` | The instruction file. Each client's own path is a link to it |
 | `skills/` | One folder per skill. `skills/learn` is the skill that proposes changes |
-| `hook-prompts/` | My text for each hook. `on-turn-start.md` is shown at the start of a turn |
+| `hook-prompts/` | My text for each hook. `on-turn-start.md` is shown at the start of a turn, on all three clients |
 | `evals/` | Stored cases, added when a lesson first needs one. Absent until then |
 | `bin/install` | Links this checkout into the clients on a machine |
 | `bin/sync` | Brings the checkout to the merged state, checks it and installs it |
@@ -32,6 +32,7 @@ git clone https://github.com/mynghn/agent-harness ~/.local/share/agent-harness
 - One link per skill in `~/.agents/skills` and in `~/.claude/skills`.
 - `~/.claude/skills/instruction-reminder`, a link to `reminder/`, which Claude Code loads as a plugin.
 - One `UserPromptSubmit` entry in `~/.codex/hooks.json`. Codex skips it until it is trusted once with `/hooks`.
+- One entry named `instruction-reminder` in `~/.gemini/config/hooks.json`, for Antigravity.
 
 It replaces nothing that it did not link. When a name is already taken it says which, and changes nothing. The one exception is a link to `~/.config/AGENTS.md`, the instruction file's former home, which it takes over.
 
@@ -57,19 +58,20 @@ It fetches, runs the fetched `bin/check` on the fetched commit, fast-forwards, a
 
 ## Proposals
 
+On Claude Code and Codex the skill starts by its name. Antigravity keeps `/learn` for a command of its own, so there I ask for the learn skill in a sentence.
+
 The `learn` skill works in a worktree under `~/.cache/agent-harness`, on a branch whose name starts with `learn/`. `bin/check` refuses such a branch when it changes anything but `instructions.md`, `skills/`, `hook-prompts/` and `evals/`. The programs change in my own sessions, on a branch with another name.
 
 ## The reminder
 
-At the start of each turn, on Claude Code and Codex, the reminder shows `hook-prompts/on-turn-start.md` beside the prompt. A block name inside a sentence, such as `<writing/>`, is shown as written. A line that holds only a name is replaced by that block of `instructions.md`.
+At the start of each turn the reminder shows `hook-prompts/on-turn-start.md` to the agent, on all three clients. Claude Code and Codex run it when a prompt is sent. Antigravity runs it before every model call, and the script answers only the first call of a turn. A block name inside a sentence, such as `<writing/>`, is shown as written. A line that holds only a name is replaced by that block of `instructions.md`.
 
 | To switch it off | How |
 | --- | --- |
-| For one run, on either client | Start the client with `INSTRUCTION_REMINDER=off` |
+| For one run | Start the client with `INSTRUCTION_REMINDER=off`. An interactive `agy` passes it on only with `--no-server`, because its hooks run in a shared server |
 | On Claude Code | `claude plugin disable instruction-reminder@skills-dir` |
 | On Codex | `/hooks` |
-
-Antigravity has no hook that runs once for a new prompt, so it gets no reminder.
+| On Antigravity | `"enabled": false` in the entry named `instruction-reminder`, which `bin/install` then keeps |
 
 ## Tests
 

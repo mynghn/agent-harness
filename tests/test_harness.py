@@ -73,7 +73,13 @@ class Harness(unittest.TestCase):
                 continue
             for name in folders + files:
                 path = os.path.join(folder, name)
-                seen[path] = os.readlink(path) if os.path.islink(path) else (open(path).read() if os.path.isfile(path) else None)
+                if os.path.islink(path):
+                    seen[path] = os.readlink(path)
+                elif os.path.isfile(path):
+                    with open(path, encoding="utf-8") as f:
+                        seen[path] = f.read()
+                else:
+                    seen[path] = None
         return seen
 
     def with_origin(self):
@@ -88,11 +94,11 @@ class Harness(unittest.TestCase):
 
 
 class Reminder(Harness):
-    def remind(self, *arguments, **env):
-        return self.program("reminder/remind", *arguments, stdin="{}", **env)
+    def remind(self, *arguments, stdin="{}", **env):
+        return self.program("reminder/remind", *arguments, stdin=stdin, **env)
 
     def shown(self, done=None):
-        out = json.loads((done or self.remind("on-turn-start")).stdout)["hookSpecificOutput"]
+        out = json.loads((done or self.remind("codex", "on-turn-start")).stdout)["hookSpecificOutput"]
         self.assertEqual(out["hookEventName"], "UserPromptSubmit")
         return out["additionalContext"]
 
@@ -102,10 +108,20 @@ class Reminder(Harness):
 
     def test_it_shows_the_prompt_file_as_written(self):
         self.assertEqual(self.shown(), self.read("hook-prompts/on-turn-start.md").strip())
+        self.assertEqual(self.remind("claude", "on-turn-start").stdout, self.remind("codex", "on-turn-start").stdout)
+
+    def test_antigravity_gets_it_before_the_first_model_call_of_a_turn_only(self):
+        first = json.loads(self.remind("antigravity", "on-turn-start", stdin='{"invocationNum": 0, "initialNumSteps": 4}').stdout)
+        self.assertEqual(first, {"injectSteps": [{"systemMessage": {"systemMessage": self.read("hook-prompts/on-turn-start.md").strip()}}]})
+        for stdin in ('{"invocationNum": 3}', "{}", "", "[]"):
+            done = self.remind("antigravity", "on-turn-start", stdin=stdin)
+            self.assertEqual((done.stdout, done.returncode), ("{}", 0), stdin)
+        done = self.remind("antigravity", "on-turn-start", stdin='{"invocationNum": 0}', INSTRUCTION_REMINDER="off")
+        self.assertEqual((done.stdout, done.returncode), ("{}", 0))
 
     def test_it_runs_through_a_link_to_its_folder(self):
         os.symlink(os.path.join(self.repo, "reminder"), self.path(".claude/plugin-link"))
-        done = self.run_(self.path(".claude/plugin-link/remind"), "on-turn-start", stdin="{}")
+        done = self.run_(self.path(".claude/plugin-link/remind"), "claude", "on-turn-start", stdin="{}")
         self.assertEqual(self.shown(done), self.read("hook-prompts/on-turn-start.md").strip())
 
     def test_a_name_alone_on_a_line_is_replaced_by_its_block(self):
@@ -122,24 +138,25 @@ class Reminder(Harness):
         self.assertEqual(self.shown(), f"Framing line.\n\n{self.block('tools')}")
 
     def test_the_switch_silences_it(self):
-        done = self.remind("on-turn-start", INSTRUCTION_REMINDER="off")
-        self.assertEqual((done.stdout, done.returncode), ("", 0))
+        for client in ("claude", "codex"):
+            done = self.remind(client, "on-turn-start", INSTRUCTION_REMINDER="off")
+            self.assertEqual((done.stdout, done.returncode), ("", 0))
 
     def test_nothing_to_show_is_silent(self):
         self.write("hook-prompts/on-turn-start.md", "")
-        self.assertEqual(self.remind("on-turn-start").stdout, "")
+        self.assertEqual(self.remind("claude", "on-turn-start").stdout, "")
         os.remove(os.path.join(self.repo, "hook-prompts/on-turn-start.md"))
-        self.assertEqual(self.remind("on-turn-start").stdout, "")
+        self.assertEqual(self.remind("claude", "on-turn-start").stdout, "")
         shutil.rmtree(os.path.join(self.repo, "hook-prompts"))
-        self.assertEqual(self.remind("on-turn-start").stdout, "")
+        self.assertEqual(self.remind("claude", "on-turn-start").stdout, "")
 
     def test_no_instruction_file_is_silent(self):
         os.remove(os.path.join(self.repo, "instructions.md"))
-        done = self.remind("on-turn-start")
+        done = self.remind("codex", "on-turn-start")
         self.assertEqual((done.stdout, done.returncode), ("", 0))
 
-    def test_an_unknown_hook_exits_1_and_never_2(self):
-        for arguments in (("on-turn-end",), ("codex", "on-turn-start"), ()):
+    def test_an_unknown_hook_or_client_exits_1_and_never_2(self):
+        for arguments in (("codex", "on-turn-end"), ("other", "on-turn-start"), ("on-turn-start",), ()):
             done = self.remind(*arguments)
             self.assertEqual((done.stdout, done.returncode), ("", 1), arguments)
 
@@ -234,8 +251,28 @@ class Install(Harness):
             self.assert_link(f".agents/skills/{name}", f"skills/{name}")
         self.assert_link(".claude/skills/instruction-reminder", "reminder")
         hooks = json.loads(self.read(".codex/hooks.json", self.home))
-        self.assertEqual(hooks, {"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "~/.local/share/agent-harness/reminder/remind on-turn-start"}]}]}})
-        self.assertFalse(os.path.exists(self.path(".gemini/config/hooks.json")))
+        self.assertEqual(hooks, {"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "~/.local/share/agent-harness/reminder/remind codex on-turn-start"}]}]}})
+        hooks = json.loads(self.read(".gemini/config/hooks.json", self.home))
+        self.assertEqual(hooks, {"instruction-reminder": {"PreInvocation": [{"type": "command", "command": "~/.local/share/agent-harness/reminder/remind antigravity on-turn-start"}]}})
+
+    def test_the_installed_antigravity_command_runs(self):
+        self.install()
+        command = json.loads(self.read(".gemini/config/hooks.json", self.home))["instruction-reminder"]["PreInvocation"][0]["command"]
+        done = self.run_("sh", "-c", command, cwd=self.path(".gemini/config"), stdin='{"invocationNum": 0}')
+        self.assertEqual(json.loads(done.stdout)["injectSteps"][0]["systemMessage"]["systemMessage"], self.read("hook-prompts/on-turn-start.md").strip())
+
+    def test_other_entries_in_the_antigravity_hook_file_survive(self):
+        theirs = {"guard": {"PreToolUse": [{"matcher": "run_command", "hooks": [{"type": "command", "command": "~/guard.sh"}]}]},
+                  "instruction-reminder": {"enabled": False, "PreInvocation": [{"type": "command", "command": "~/old/reminder/remind antigravity on-turn-start"}]}}
+        self.write(".gemini/config/hooks.json", json.dumps(theirs, indent=2), self.home)  # no final newline
+        self.install()
+        text = self.read(".gemini/config/hooks.json", self.home)
+        now = json.loads(text)
+        self.assertFalse(text.endswith("\n"))
+        self.assertEqual(now["guard"], theirs["guard"])
+        self.assertEqual(now["instruction-reminder"], {"enabled": False, "PreInvocation": [{"type": "command", "command": "~/.local/share/agent-harness/reminder/remind antigravity on-turn-start"}]})
+        self.install()
+        self.assertEqual(self.read(".gemini/config/hooks.json", self.home), text)
 
     def test_the_installed_codex_command_runs(self):
         self.install()
@@ -328,24 +365,28 @@ class Install(Harness):
         self.assertEqual(now["hooks"]["PreToolUse"], theirs["hooks"]["PreToolUse"])
         self.assertEqual(now["other"], "é")
         self.assertEqual([g["hooks"][0]["command"] for g in now["hooks"]["UserPromptSubmit"]],
-                         ["~/theirs.sh", "~/.local/share/agent-harness/reminder/remind on-turn-start"])
+                         ["~/theirs.sh", "~/.local/share/agent-harness/reminder/remind codex on-turn-start"])
         self.install()
         self.assertEqual(self.read(".codex/hooks.json", self.home), text)
 
     def test_an_entry_from_a_checkout_that_sat_elsewhere_is_replaced(self):
-        old = {"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "~/old/reminder/remind on-turn-start"}]}]}}
+        old = {"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "~/old/reminder/remind codex on-turn-start"}]}]}}
         self.write(".codex/hooks.json", json.dumps(old) + "\n", self.home)
         self.install()
         text = self.read(".codex/hooks.json", self.home)
         self.assertTrue(text.endswith("\n"))
         self.assertEqual([g["hooks"][0]["command"] for g in json.loads(text)["hooks"]["UserPromptSubmit"]],
-                         ["~/.local/share/agent-harness/reminder/remind on-turn-start"])
+                         ["~/.local/share/agent-harness/reminder/remind codex on-turn-start"])
 
-    def test_a_codex_hook_file_that_is_not_json_stops_it(self):
-        self.write(".codex/hooks.json", "not json", self.home)
-        before = self.snapshot()
-        self.assertEqual(self.install().returncode, 1)
-        self.assertEqual(self.snapshot(), before)
+    def test_a_hook_file_that_is_not_json_stops_it(self):
+        for relative, text in ((".codex/hooks.json", "not json"), (".gemini/config/hooks.json", "[]"), (".codex/hooks.json", '{"hooks": []}')):
+            self.write(relative, text, self.home)
+            before = self.snapshot()
+            done = self.install()
+            self.assertEqual(done.returncode, 1, relative)
+            self.assertIn(self.path(relative), done.stderr)
+            self.assertEqual(self.snapshot(), before)
+            os.remove(self.path(relative))
 
     def test_it_warns_when_codex_reads_another_file_instead(self):
         self.write(".codex/AGENTS.override.md", "", self.home)

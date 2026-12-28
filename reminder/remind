@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Show one hook prompt from this repository. One script and one output for every client."""
+"""Show one hook prompt from this repository. One script for every client."""
 import json
 import os
 import re
@@ -7,7 +7,7 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))  # the checkout that holds this script
 NAMED = re.compile(r"<([a-z][a-z0-9_-]*)/>")  # the name of one block of the instruction file
-HOOKS = {"on-turn-start": "UserPromptSubmit"}  # each hook, and the client event that runs it
+HOOKS = {"on-turn-start": ("claude", "codex", "antigravity")}  # each hook, and the clients that have it
 
 
 def hook_prompt(hook):
@@ -35,12 +35,20 @@ def hook_prompt(hook):
 
 
 def main():
-    hook = sys.argv[1] if len(sys.argv) == 2 else ""
-    if hook not in HOOKS:
-        sys.exit(f"remind: usage: remind <{'|'.join(HOOKS)}>")
+    client, hook = (sys.argv[1:] + ["", ""])[:2]
+    if len(sys.argv) != 3 or client not in HOOKS.get(hook, ()):
+        sys.exit(f"remind: usage: remind <{'|'.join(HOOKS['on-turn-start'])}> <{'|'.join(HOOKS)}>")
+    if client == "antigravity":  # PreInvocation runs before every model call, and call 0 starts a turn
+        try:
+            starts_turn = json.load(sys.stdin).get("invocationNum") == 0
+        except (ValueError, AttributeError):
+            starts_turn = False
+        text = hook_prompt(hook) if starts_turn else None
+        json.dump({"injectSteps": [{"systemMessage": {"systemMessage": text}}]} if text else {}, sys.stdout)
+        return
     text = hook_prompt(hook)
-    if text:  # Claude Code and Codex document this same form for the event
-        json.dump({"hookSpecificOutput": {"hookEventName": HOOKS[hook], "additionalContext": text}}, sys.stdout)
+    if text:  # UserPromptSubmit: Claude Code and Codex document this same form
+        json.dump({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": text}}, sys.stdout)
 
 
 if __name__ == "__main__":
