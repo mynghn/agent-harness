@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Check a tree of this repository before it goes live or is proposed.
+
+Usage: bin/check [tree]
+
+The tree defaults to the checkout that holds this script. Prints one line per
+problem and exits 1 when there is any.
+"""
+import importlib.machinery
+import importlib.util
+import json
+import os
+import re
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True  # loading the reminder below must leave no cache folder behind
+REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))  # the checkout that holds this script
+LIBRARY = ("skills/", "hook-prompts/", "evals/")  # the folders a proposal may change, beside instructions.md
+PROPOSAL = "ai/"  # the branch prefix of a proposal from the learn skill, by the Conventional Branch specification
+NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")  # a skill name, by the Agent Skills specification
+BLOCK_NAME = re.compile(r"<([a-z][a-z0-9_-]*)/>")  # a block named in a hook prompt
+
+
+def reminder_hooks():
+    """The hooks that the reminder beside this script has."""
+    path = os.path.join(REPO, "reminder", "remind")
+    loader = importlib.machinery.SourceFileLoader("remind", path)
+    module = importlib.util.module_from_spec(importlib.util.spec_from_loader("remind", loader))
+    loader.exec_module(module)
+    return set(module.HOOKS)
+
+
+def header(text):
+    """The one-line fields at the top level of a SKILL.md header, or None without a header."""
+    lines = text.split("\n")
+    if lines[0] != "---" or "---" not in lines[1:]:
+        return None
+    fields = {}
+    for line in lines[1 : lines.index("---", 1)]:
+        field = re.fullmatch(r"([A-Za-z][\w-]*):\s*(.*)", line)
+        if not field:
+            continue  # a nested or continued line
+        value = field.group(2).strip()
+        if len(value) > 1 and value[0] == value[-1] == '"':
+            try:
+                value = json.loads(value)
+            except ValueError:
+                pass  # an escape that only YAML knows: its length is still close enough to count
+        elif len(value) > 1 and value[0] == value[-1] == "'":
+            value = value[1:-1].replace("''", "'")
+        fields[field.group(1)] = value
+    return fields
+
+
+def check_skill(tree, name, problems):
+    path = os.path.join(tree, "skills", name, "SKILL.md")
+    where = f"skills/{name}/SKILL.md"
+    try:
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+    except OSError:
+        problems.append(f"skills/{name} has no SKILL.md")
+        return
+    fields = header(text)
+    if fields is None:
+        problems.append(f"{where} has no header between two --- lines")
+        return
+    if fields.get("name") != name:
+        problems.append(f"{where}: name is {fields.get('name')!r}, and the folder is {name!r}")
+    if not NAME.fullmatch(name) or len(name) > 64:
+        problems.append(f"{where}: the name must be lowercase words joined by hyphens, 64 characters at most")
+    description = fields.get("description", "")
+    if description in ("", ">", "|", ">-", "|-", ">+", "|+"):
+        problems.append(f"{where}: the description must stand on the description line itself")
+    elif len(description) > 1024:
+        problems.append(f"{where}: the description has {len(description)} characters, and the limit is 1,024")
+    lines = len(text.splitlines())
+    if lines > 500:
+        problems.append(f"{where} has {lines} lines, and the limit is 500")
+
+
+def check_hook_prompts(tree, problems):
+    folder = os.path.join(tree, "hook-prompts")
+    try:
+        with open(os.path.join(tree, "instructions.md"), encoding="utf-8") as f:
+            instructions = f.read()
+    except OSError:
+        instructions = ""
+    hooks = reminder_hooks()
+    for entry in sorted(os.listdir(folder)):
+        hook, extension = os.path.splitext(entry)
+        if extension != ".md" or hook not in hooks:
+            problems.append(f"hook-prompts/{entry} is not named for a hook of the reminder: {', '.join(sorted(hooks))}")
+            continue
+        with open(os.path.join(folder, entry), encoding="utf-8") as f:
+            prompt = f.read()
+        for tag in sorted(set(BLOCK_NAME.findall(prompt))):
+            if not re.search(rf"^<{re.escape(tag)}>\n.*?^</{re.escape(tag)}>$", instructions, re.S | re.M):
+                problems.append(f"hook-prompts/{entry} names <{tag}/>, and instructions.md has no such block")
+
+
+def git(tree, *arguments):
+    """The output of one git command in the tree, or None when it fails."""
+    try:
+        done = subprocess.run(["git", "-C", tree, *arguments], capture_output=True, text=True)
+    except OSError:
+        return None
+    return done.stdout.strip() if done.returncode == 0 else None
+
+
+def check_proposal(tree, problems):
+    """A proposal from the learn skill changes the library and never a program."""
+    branch = git(tree, "rev-parse", "--abbrev-ref", "HEAD")
+    if not branch or not branch.startswith(PROPOSAL):
+        return
+    base = git(tree, "merge-base", "origin/main", "HEAD")
+    if base is None:
+        problems.append(f"branch {branch} is a proposal, and it has no common commit with origin/main")
+        return
+    changed = (git(tree, "diff", "--name-only", base) or "").splitlines()
+    changed += (git(tree, "ls-files", "--others", "--exclude-standard") or "").splitlines()
+    for path in sorted(set(changed)):
+        if path != "instructions.md" and not path.startswith(LIBRARY):
+            problems.append(f"branch {branch} is a proposal and changes {path}. A proposal changes only instructions.md, {', '.join(LIBRARY)}")
+
+
+def check(tree):
+    problems = []
+    for path, kind in (("instructions.md", os.path.isfile), ("skills", os.path.isdir), ("hook-prompts", os.path.isdir)):
+        if not kind(os.path.join(tree, path)):
+            problems.append(f"{path} is missing")
+    if os.path.isdir(os.path.join(tree, "skills")):
+        for name in sorted(os.listdir(os.path.join(tree, "skills"))):
+            if os.path.isdir(os.path.join(tree, "skills", name)):
+                check_skill(tree, name, problems)
+    if os.path.isdir(os.path.join(tree, "hook-prompts")):
+        check_hook_prompts(tree, problems)
+    check_proposal(tree, problems)
+    return problems
+
+
+def main():
+    tree = os.path.realpath(sys.argv[1]) if len(sys.argv) > 1 else REPO
+    problems = check(tree)
+    for problem in problems:
+        print(f"check: {problem}", file=sys.stderr)
+    sys.exit(1 if problems else 0)
+
+
+if __name__ == "__main__":
+    main()
