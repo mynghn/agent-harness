@@ -9,7 +9,7 @@ Ask these in order, and stop at the first yes.
 | Question | If yes, the lesson goes to |
 | --- | --- |
 | Does it hold in one repository only? | That repository's own instruction file. Open no pull request here. Return the line to the user's session, and it goes in through that repository's own review |
-| Should the agent hold it in every session, whatever the work? | `instructions.md`: a line in the tagged block it belongs to, or a new block |
+| Should the agent hold it in every session, whatever the work? | The instruction file, `library/AGENTS.md`: a line in the tagged block it belongs to, or a new block |
 | Is it needed while one kind of work is going on? | The skill for that work. A new skill only if none fits, after you have compared it with the skills that look alike |
 | Inside that skill: must the agent read it every time the skill is active? | The `## Lessons` section of `SKILL.md`. If not, a resource, with one line under `## Resources` that says when to read it |
 
@@ -18,7 +18,7 @@ Each lesson has one home. Copy nothing to a second place.
 Two more rules decide the skill.
 
 - Guidance that names a technology goes to that technology's skill, so that a general skill does not load it where the technology is absent.
-- A lesson about work that a third-party skill does goes into a skill of the user's own for that work. A third-party skill is one that has no folder under `skills/` here, and its installer overwrites its folder.
+- A lesson about work that a third-party skill does goes into a skill of the user's own for that work. A third-party skill is one that has no folder under `library/skills/` here, and its installer overwrites its folder.
 
 ## The five places, in one order
 

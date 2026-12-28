@@ -95,7 +95,7 @@ class Harness(unittest.TestCase):
 
 class Reminder(Harness):
     def remind(self, *arguments, stdin="{}", **env):
-        return self.program("reminder/remind", *arguments, stdin=stdin, **env)
+        return self.program("hooks/remind", *arguments, stdin=stdin, **env)
 
     def shown(self, done=None):
         out = json.loads((done or self.remind("codex", "on-turn-start")).stdout)["hookSpecificOutput"]
@@ -103,38 +103,40 @@ class Reminder(Harness):
         return out["additionalContext"]
 
     def block(self, tag):
-        text = self.read("instructions.md")
+        text = self.read("library/AGENTS.md")
         return text[text.index(f"<{tag}>\n") : text.index(f"</{tag}>") + len(f"</{tag}>")]
 
     def test_it_shows_the_prompt_file_as_written(self):
-        self.assertEqual(self.shown(), self.read("hook-prompts/on-turn-start.md").strip())
+        self.assertEqual(self.shown(), self.read("library/hook-prompts/on-turn-start.md").strip())
         self.assertEqual(self.remind("claude", "on-turn-start").stdout, self.remind("codex", "on-turn-start").stdout)
 
     def test_antigravity_gets_it_before_the_first_model_call_of_a_turn_only(self):
         first = json.loads(self.remind("antigravity", "on-turn-start", stdin='{"invocationNum": 0, "initialNumSteps": 4}').stdout)
-        self.assertEqual(first, {"injectSteps": [{"systemMessage": {"systemMessage": self.read("hook-prompts/on-turn-start.md").strip()}}]})
+        self.assertEqual(first, {"injectSteps": [{"systemMessage": {"systemMessage": self.read("library/hook-prompts/on-turn-start.md").strip()}}]})
         for stdin in ('{"invocationNum": 3}', "{}", "", "[]"):
             done = self.remind("antigravity", "on-turn-start", stdin=stdin)
             self.assertEqual((done.stdout, done.returncode), ("{}", 0), stdin)
         done = self.remind("antigravity", "on-turn-start", stdin='{"invocationNum": 0}', INSTRUCTION_REMINDER="off")
         self.assertEqual((done.stdout, done.returncode), ("{}", 0))
 
-    def test_it_runs_through_a_link_to_its_folder(self):
-        os.symlink(os.path.join(self.repo, "reminder"), self.path(".claude/plugin-link"))
-        done = self.run_(self.path(".claude/plugin-link/remind"), "claude", "on-turn-start", stdin="{}")
-        self.assertEqual(self.shown(done), self.read("hook-prompts/on-turn-start.md").strip())
+    def test_the_command_that_claude_code_is_given_runs_through_a_link(self):
+        os.symlink(os.path.join(self.repo, "hooks"), self.path(".claude/plugin-link"))  # as bin/install links the plugin
+        events = json.loads(self.read("hooks/.claude-plugin/plugin.json"))["hooks"]
+        (command,) = [handler["command"] for group in events["UserPromptSubmit"] for handler in group["hooks"]]
+        done = self.run_("sh", "-c", command, stdin="{}", CLAUDE_PLUGIN_ROOT=self.path(".claude/plugin-link"))
+        self.assertEqual(self.shown(done), self.read("library/hook-prompts/on-turn-start.md").strip())
 
     def test_a_name_alone_on_a_line_is_replaced_by_its_block(self):
-        self.write("hook-prompts/on-turn-start.md", "Framing line.\n\n<premises_and_facts/>\n<corrections/>\n")
+        self.write("library/hook-prompts/on-turn-start.md", "Framing line.\n\n<premises_and_facts/>\n<corrections/>\n")
         self.assertEqual(self.shown(), f"Framing line.\n\n{self.block('premises_and_facts')}\n{self.block('corrections')}")
         self.assertNotIn("<design>", self.shown())
 
     def test_a_name_inside_a_sentence_stays_as_written(self):
-        self.write("hook-prompts/on-turn-start.md", "A sentence that mentions <tools/> inside it.\n")
+        self.write("library/hook-prompts/on-turn-start.md", "A sentence that mentions <tools/> inside it.\n")
         self.assertEqual(self.shown(), "A sentence that mentions <tools/> inside it.")
 
     def test_a_name_without_a_block_is_dropped(self):
-        self.write("hook-prompts/on-turn-start.md", "Framing line.\n\n<no_such_block/>\n<tools/>\n")
+        self.write("library/hook-prompts/on-turn-start.md", "Framing line.\n\n<no_such_block/>\n<tools/>\n")
         self.assertEqual(self.shown(), f"Framing line.\n\n{self.block('tools')}")
 
     def test_the_switch_silences_it(self):
@@ -143,15 +145,15 @@ class Reminder(Harness):
             self.assertEqual((done.stdout, done.returncode), ("", 0))
 
     def test_nothing_to_show_is_silent(self):
-        self.write("hook-prompts/on-turn-start.md", "")
+        self.write("library/hook-prompts/on-turn-start.md", "")
         self.assertEqual(self.remind("claude", "on-turn-start").stdout, "")
-        os.remove(os.path.join(self.repo, "hook-prompts/on-turn-start.md"))
+        os.remove(os.path.join(self.repo, "library/hook-prompts/on-turn-start.md"))
         self.assertEqual(self.remind("claude", "on-turn-start").stdout, "")
-        shutil.rmtree(os.path.join(self.repo, "hook-prompts"))
+        shutil.rmtree(os.path.join(self.repo, "library/hook-prompts"))
         self.assertEqual(self.remind("claude", "on-turn-start").stdout, "")
 
     def test_no_instruction_file_is_silent(self):
-        os.remove(os.path.join(self.repo, "instructions.md"))
+        os.remove(os.path.join(self.repo, "library/AGENTS.md"))
         done = self.remind("codex", "on-turn-start")
         self.assertEqual((done.stdout, done.returncode), ("", 0))
 
@@ -169,55 +171,55 @@ class Check(Harness):
 
     def test_this_tree_passes(self):
         self.assertEqual(self.problems(), "")
-        self.assertFalse(os.path.exists(os.path.join(self.repo, "reminder", "__pycache__")))
+        self.assertFalse(os.path.exists(os.path.join(self.repo, "hooks", "__pycache__")))
 
     def test_missing_parts(self):
-        os.remove(os.path.join(self.repo, "instructions.md"))
-        shutil.rmtree(os.path.join(self.repo, "hook-prompts"))
+        os.remove(os.path.join(self.repo, "library/AGENTS.md"))
+        shutil.rmtree(os.path.join(self.repo, "library/hook-prompts"))
         out = self.problems()
-        self.assertIn("instructions.md is missing", out)
-        self.assertIn("hook-prompts is missing", out)
+        self.assertIn("library/AGENTS.md is missing", out)
+        self.assertIn("library/hook-prompts is missing", out)
 
     def test_skill_rules(self):
-        self.write("skills/renamed/SKILL.md", "---\nname: other\ndescription: d\n---\n")
-        self.write("skills/long-description/SKILL.md", f"---\nname: long-description\ndescription: \"{'d' * 1025}\"\n---\n")
-        self.write("skills/folded/SKILL.md", "---\nname: folded\ndescription: >\n  d\n---\n")
-        self.write("skills/long/SKILL.md", "---\nname: long\ndescription: d\n---\n" + "line\n" * 497)
-        self.write("skills/fits/SKILL.md", "---\nname: fits\ndescription: 'It''s fine: really'\n---\n" + "line\n" * 496)
-        self.write("skills/Bad_Name/SKILL.md", "---\nname: Bad_Name\ndescription: d\n---\n")
-        self.write("skills/headless/SKILL.md", "no header\n")
-        os.makedirs(os.path.join(self.repo, "skills", "empty"))
+        self.write("library/skills/renamed/SKILL.md", "---\nname: other\ndescription: d\n---\n")
+        self.write("library/skills/long-description/SKILL.md", f"---\nname: long-description\ndescription: \"{'d' * 1025}\"\n---\n")
+        self.write("library/skills/folded/SKILL.md", "---\nname: folded\ndescription: >\n  d\n---\n")
+        self.write("library/skills/long/SKILL.md", "---\nname: long\ndescription: d\n---\n" + "line\n" * 497)
+        self.write("library/skills/fits/SKILL.md", "---\nname: fits\ndescription: 'It''s fine: really'\n---\n" + "line\n" * 496)
+        self.write("library/skills/Bad_Name/SKILL.md", "---\nname: Bad_Name\ndescription: d\n---\n")
+        self.write("library/skills/headless/SKILL.md", "no header\n")
+        os.makedirs(os.path.join(self.repo, "library", "skills", "empty"))
         out = self.problems()
-        self.assertIn("skills/renamed/SKILL.md: name is 'other'", out)
-        self.assertIn("skills/long-description/SKILL.md: the description has 1025 characters", out)
-        self.assertIn("skills/folded/SKILL.md: the description must stand on the description line", out)
-        self.assertIn("skills/long/SKILL.md has 501 lines", out)
-        self.assertNotIn("skills/fits/", out)
-        self.assertIn("skills/Bad_Name/SKILL.md: the name must be lowercase", out)
-        self.assertIn("skills/headless/SKILL.md has no header", out)
-        self.assertIn("skills/empty has no SKILL.md", out)
+        self.assertIn("library/skills/renamed/SKILL.md: name is 'other'", out)
+        self.assertIn("library/skills/long-description/SKILL.md: the description has 1025 characters", out)
+        self.assertIn("library/skills/folded/SKILL.md: the description must stand on the description line", out)
+        self.assertIn("library/skills/long/SKILL.md has 501 lines", out)
+        self.assertNotIn("library/skills/fits/", out)
+        self.assertIn("library/skills/Bad_Name/SKILL.md: the name must be lowercase", out)
+        self.assertIn("library/skills/headless/SKILL.md has no header", out)
+        self.assertIn("library/skills/empty has no SKILL.md", out)
 
     def test_hook_prompt_rules(self):
-        self.write("hook-prompts/on-turn-start.md", "Keep to <writing/> and <gone/>.\n\n<also_gone/>\n")
-        self.write("hook-prompts/on-turn-end.md", "The reminder has no such hook.\n")
+        self.write("library/hook-prompts/on-turn-start.md", "Keep to <writing/> and <gone/>.\n\n<also_gone/>\n")
+        self.write("library/hook-prompts/on-turn-end.md", "The reminder has no such hook.\n")
         out = self.problems()
         self.assertIn("names <gone/>", out)
         self.assertIn("names <also_gone/>", out)
         self.assertNotIn("names <writing/>", out)
-        self.assertIn("hook-prompts/on-turn-end.md is not named for a hook", out)
+        self.assertIn("library/hook-prompts/on-turn-end.md is not named for a hook", out)
 
     def test_another_tree_is_checked_with_this_checkouts_programs(self):
         tree = os.path.join(self.tmp, "tree")
-        shutil.copytree(self.repo, tree, ignore=shutil.ignore_patterns(".git", "bin", "reminder"))
+        shutil.copytree(self.repo, tree, ignore=shutil.ignore_patterns(".git", "bin", "hooks"))
         self.assertEqual(self.problems(tree), "")
-        os.remove(os.path.join(tree, "instructions.md"))
-        self.assertIn("instructions.md is missing", self.problems(tree))
+        os.remove(os.path.join(tree, "library/AGENTS.md"))
+        self.assertIn("library/AGENTS.md is missing", self.problems(tree))
 
     def test_a_proposal_changes_the_library_only(self):
         self.with_origin()
         self.git("checkout", "-q", "-b", "ai/one-lesson")
-        self.write("skills/learn/SKILL.md", self.read("skills/learn/SKILL.md") + "\n")
-        self.write("evals/case.json", "{}\n")
+        self.write("library/skills/learn/SKILL.md", self.read("library/skills/learn/SKILL.md") + "\n")
+        self.write("library/evals/case.json", "{}\n")
         self.assertEqual(self.problems(), "")  # uncommitted changes to the library pass
         self.write("bin/check", self.read("bin/check") + "\n")
         self.assertIn("is a proposal and changes bin/check", self.problems())
@@ -245,32 +247,32 @@ class Install(Harness):
         done = self.install()
         self.assertEqual(done.returncode, 0, done.stderr)
         for relative in (".claude/CLAUDE.md", ".codex/AGENTS.md", ".gemini/config/AGENTS.md"):
-            self.assert_link(relative, "instructions.md")
-        for name in os.listdir(os.path.join(self.repo, "skills")):
-            self.assert_link(f".claude/skills/{name}", f"skills/{name}")
-            self.assert_link(f".agents/skills/{name}", f"skills/{name}")
-        self.assert_link(".claude/skills/instruction-reminder", "reminder")
+            self.assert_link(relative, "library/AGENTS.md")
+        for name in os.listdir(os.path.join(self.repo, "library", "skills")):
+            self.assert_link(f".claude/skills/{name}", f"library/skills/{name}")
+            self.assert_link(f".agents/skills/{name}", f"library/skills/{name}")
+        self.assert_link(".claude/skills/agent-harness", "hooks")
         hooks = json.loads(self.read(".codex/hooks.json", self.home))
-        self.assertEqual(hooks, {"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "~/.local/share/agent-harness/reminder/remind codex on-turn-start"}]}]}})
+        self.assertEqual(hooks, {"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "~/.local/share/agent-harness/hooks/remind codex on-turn-start"}]}]}})
         hooks = json.loads(self.read(".gemini/config/hooks.json", self.home))
-        self.assertEqual(hooks, {"instruction-reminder": {"PreInvocation": [{"type": "command", "command": "~/.local/share/agent-harness/reminder/remind antigravity on-turn-start"}]}})
+        self.assertEqual(hooks, {"agent-harness": {"PreInvocation": [{"type": "command", "command": "~/.local/share/agent-harness/hooks/remind antigravity on-turn-start"}]}})
 
     def test_the_installed_antigravity_command_runs(self):
         self.install()
-        command = json.loads(self.read(".gemini/config/hooks.json", self.home))["instruction-reminder"]["PreInvocation"][0]["command"]
+        command = json.loads(self.read(".gemini/config/hooks.json", self.home))["agent-harness"]["PreInvocation"][0]["command"]
         done = self.run_("sh", "-c", command, cwd=self.path(".gemini/config"), stdin='{"invocationNum": 0}')
-        self.assertEqual(json.loads(done.stdout)["injectSteps"][0]["systemMessage"]["systemMessage"], self.read("hook-prompts/on-turn-start.md").strip())
+        self.assertEqual(json.loads(done.stdout)["injectSteps"][0]["systemMessage"]["systemMessage"], self.read("library/hook-prompts/on-turn-start.md").strip())
 
     def test_other_entries_in_the_antigravity_hook_file_survive(self):
         theirs = {"guard": {"PreToolUse": [{"matcher": "run_command", "hooks": [{"type": "command", "command": "~/guard.sh"}]}]},
-                  "instruction-reminder": {"enabled": False, "PreInvocation": [{"type": "command", "command": "~/old/reminder/remind antigravity on-turn-start"}]}}
+                  "agent-harness": {"enabled": False, "PreInvocation": [{"type": "command", "command": "~/old/hooks/remind antigravity on-turn-start"}]}}
         self.write(".gemini/config/hooks.json", json.dumps(theirs, indent=2), self.home)  # no final newline
         self.install()
         text = self.read(".gemini/config/hooks.json", self.home)
         now = json.loads(text)
         self.assertFalse(text.endswith("\n"))
         self.assertEqual(now["guard"], theirs["guard"])
-        self.assertEqual(now["instruction-reminder"], {"enabled": False, "PreInvocation": [{"type": "command", "command": "~/.local/share/agent-harness/reminder/remind antigravity on-turn-start"}]})
+        self.assertEqual(now["agent-harness"], {"enabled": False, "PreInvocation": [{"type": "command", "command": "~/.local/share/agent-harness/hooks/remind antigravity on-turn-start"}]})
         self.install()
         self.assertEqual(self.read(".gemini/config/hooks.json", self.home), text)
 
@@ -278,7 +280,7 @@ class Install(Harness):
         self.install()
         command = json.loads(self.read(".codex/hooks.json", self.home))["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
         done = self.run_("sh", "-c", command, stdin="{}")
-        self.assertEqual(json.loads(done.stdout)["hookSpecificOutput"]["additionalContext"], self.read("hook-prompts/on-turn-start.md").strip())
+        self.assertEqual(json.loads(done.stdout)["hookSpecificOutput"]["additionalContext"], self.read("library/hook-prompts/on-turn-start.md").strip())
 
     def test_a_second_run_changes_nothing(self):
         self.install()
@@ -291,7 +293,7 @@ class Install(Harness):
         before = self.snapshot()
         done = self.install("-n")
         self.assertEqual(done.returncode, 0)
-        self.assertIn("install: link ~/.claude/CLAUDE.md -> ~/.local/share/agent-harness/instructions.md", done.stdout)
+        self.assertIn("install: link ~/.claude/CLAUDE.md -> ~/.local/share/agent-harness/library/AGENTS.md", done.stdout)
         self.assertEqual(self.snapshot(), before)
 
     def test_a_name_that_is_taken_stops_it_before_any_change(self):
@@ -312,12 +314,12 @@ class Install(Harness):
         os.symlink("../../.config/AGENTS.md", self.path(".gemini/config/AGENTS.md"))
         done = self.install()
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assert_link(".claude/CLAUDE.md", "instructions.md")
-        self.assert_link(".gemini/config/AGENTS.md", "instructions.md")
+        self.assert_link(".claude/CLAUDE.md", "library/AGENTS.md")
+        self.assert_link(".gemini/config/AGENTS.md", "library/AGENTS.md")
         self.assertEqual(self.read(".config/AGENTS.md", self.home), "the former text\n")  # left for its owner to remove
 
     def test_a_machine_that_moves_over_from_the_dotfiles(self):
-        own = sorted(set(os.listdir(os.path.join(self.repo, "skills"))) - {"learn"})
+        own = sorted(set(os.listdir(os.path.join(self.repo, "library", "skills"))) - {"learn"})
         self.write(".config/AGENTS.md", "the former text\n", self.home)
         for relative, target in ((".claude/CLAUDE.md", "../.config/AGENTS.md"), (".codex/AGENTS.md", "../.config/AGENTS.md"),
                                  (".gemini/config/AGENTS.md", "../../.config/AGENTS.md")):
@@ -341,12 +343,12 @@ class Install(Harness):
         done = self.install()
         self.assertEqual(done.returncode, 0, done.stderr)
         for name in own + ["learn"]:
-            self.assert_link(f".agents/skills/{name}", f"skills/{name}")
-            self.assert_link(f".claude/skills/{name}", f"skills/{name}")
+            self.assert_link(f".agents/skills/{name}", f"library/skills/{name}")
+            self.assert_link(f".claude/skills/{name}", f"library/skills/{name}")
         self.assertEqual(os.readlink(self.path(".claude/skills/third-party")), "../../.agents/skills/third-party")
         self.assertEqual(self.read(".agents/skills/third-party/SKILL.md", self.home), "deployed\n")
         for relative in (".claude/CLAUDE.md", ".codex/AGENTS.md", ".gemini/config/AGENTS.md"):
-            self.assert_link(relative, "instructions.md")
+            self.assert_link(relative, "library/AGENTS.md")
         self.assertEqual(self.install().stdout, "")
 
     def test_other_entries_in_the_codex_hook_file_survive(self):
@@ -361,18 +363,18 @@ class Install(Harness):
         self.assertEqual(now["hooks"]["PreToolUse"], theirs["hooks"]["PreToolUse"])
         self.assertEqual(now["other"], "é")
         self.assertEqual([g["hooks"][0]["command"] for g in now["hooks"]["UserPromptSubmit"]],
-                         ["~/theirs.sh", "~/.local/share/agent-harness/reminder/remind codex on-turn-start"])
+                         ["~/theirs.sh", "~/.local/share/agent-harness/hooks/remind codex on-turn-start"])
         self.install()
         self.assertEqual(self.read(".codex/hooks.json", self.home), text)
 
     def test_an_entry_from_a_checkout_that_sat_elsewhere_is_replaced(self):
-        old = {"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "~/old/reminder/remind codex on-turn-start"}]}]}}
+        old = {"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "~/old/hooks/remind codex on-turn-start"}]}]}}
         self.write(".codex/hooks.json", json.dumps(old) + "\n", self.home)
         self.install()
         text = self.read(".codex/hooks.json", self.home)
         self.assertTrue(text.endswith("\n"))
         self.assertEqual([g["hooks"][0]["command"] for g in json.loads(text)["hooks"]["UserPromptSubmit"]],
-                         ["~/.local/share/agent-harness/reminder/remind codex on-turn-start"])
+                         ["~/.local/share/agent-harness/hooks/remind codex on-turn-start"])
 
     def test_a_hook_file_that_is_not_json_stops_it(self):
         for relative, text in ((".codex/hooks.json", "not json"), (".gemini/config/hooks.json", "[]"), (".codex/hooks.json", '{"hooks": []}')):
@@ -397,22 +399,22 @@ class Install(Harness):
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertFalse(os.path.exists(self.path(".codex")))
         self.assertFalse(os.path.exists(self.path(".claude")))
-        self.assert_link(".gemini/config/AGENTS.md", "instructions.md")
-        self.assert_link(".agents/skills/learn", "skills/learn")
+        self.assert_link(".gemini/config/AGENTS.md", "library/AGENTS.md")
+        self.assert_link(".agents/skills/learn", "library/skills/learn")
 
     def test_a_link_whose_skill_is_gone_is_removed(self):
         self.install()
-        shutil.rmtree(os.path.join(self.repo, "skills", "model-routing"))
+        shutil.rmtree(os.path.join(self.repo, "library", "skills", "model-routing"))
         os.symlink("/somewhere/else", self.path(".agents/skills/not-ours"))
         done = self.install()
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertFalse(os.path.lexists(self.path(".agents/skills/model-routing")))
         self.assertFalse(os.path.lexists(self.path(".claude/skills/model-routing")))
         self.assertTrue(os.path.islink(self.path(".agents/skills/not-ours")))
-        self.assert_link(".agents/skills/learn", "skills/learn")
+        self.assert_link(".agents/skills/learn", "library/skills/learn")
 
     def test_a_failing_check_changes_nothing(self):
-        os.remove(os.path.join(self.repo, "instructions.md"))
+        os.remove(os.path.join(self.repo, "library/AGENTS.md"))
         before = self.snapshot()
         self.assertEqual(self.install().returncode, 1)
         self.assertEqual(self.snapshot(), before)
@@ -440,12 +442,12 @@ class Sync(Harness):
         self.git("push", "-q", "origin", "main", cwd=self.other)
 
     def test_a_merged_change_goes_live_and_is_installed(self):
-        self.write("skills/extra/SKILL.md", "---\nname: extra\ndescription: d\n---\n", self.other)
+        self.write("library/skills/extra/SKILL.md", "---\nname: extra\ndescription: d\n---\n", self.other)
         self.push("add a skill")
         done = self.sync()
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(self.git("rev-parse", "HEAD"), self.git("rev-parse", "HEAD", cwd=self.other))
-        self.assertEqual(os.path.realpath(self.path(".agents/skills/extra")), os.path.join(self.repo, "skills", "extra"))
+        self.assertEqual(os.path.realpath(self.path(".agents/skills/extra")), os.path.join(self.repo, "library", "skills", "extra"))
         self.assertEqual(self.git("worktree", "list").count("\n"), 0)  # the checking worktree is gone
 
     def test_with_nothing_new_it_still_installs(self):
@@ -455,7 +457,7 @@ class Sync(Harness):
 
     def test_a_fetched_commit_that_fails_its_check_stays_out(self):
         self.sync()
-        os.remove(os.path.join(self.other, "instructions.md"))
+        os.remove(os.path.join(self.other, "library/AGENTS.md"))
         self.push("break it")
         before, head = self.snapshot(), self.git("rev-parse", "HEAD")
         done = self.sync()
@@ -466,16 +468,16 @@ class Sync(Harness):
         self.assertEqual(self.git("worktree", "list").count("\n"), 0)
 
     def test_a_checkout_with_changes_of_its_own_stops_it(self):
-        self.write("instructions.md", "edited in place\n")
+        self.write("library/AGENTS.md", "edited in place\n")
         done = self.sync()
         self.assertEqual(done.returncode, 1)
         self.assertIn("changes of its own", done.stderr)
         self.assertFalse(os.path.lexists(self.path(".claude/CLAUDE.md")))
 
     def test_a_checkout_that_cannot_fast_forward_stops_it(self):
-        self.write("instructions.md", self.read("instructions.md") + "\n")
+        self.write("library/AGENTS.md", self.read("library/AGENTS.md") + "\n")
         self.commit("a commit that origin lacks")
-        self.write("hook-prompts/on-turn-start.md", "Changed.\n", self.other)
+        self.write("library/hook-prompts/on-turn-start.md", "Changed.\n", self.other)
         self.push("a commit that the checkout lacks")
         done = self.sync()
         self.assertEqual(done.returncode, 1)
@@ -485,7 +487,7 @@ class Sync(Harness):
         """A worktree for a proposal, and a stand-in for gh that reports its pull request."""
         worktree = self.path(f".cache/agent-harness/{name}")
         self.git("worktree", "add", "-q", worktree, "-b", f"ai/{name}", "origin/main")
-        self.write("skills/learn/SKILL.md", self.read("skills/learn/SKILL.md") + "\n", worktree)
+        self.write("library/skills/learn/SKILL.md", self.read("library/skills/learn/SKILL.md") + "\n", worktree)
         self.commit("a lesson", cwd=worktree)
         answer = json.dumps({"state": state, "headRefOid": self.git("rev-parse", "HEAD", cwd=worktree)})
         self.write("bin/gh", f"#!/bin/sh\n[ \"$3\" = ai/{name} ] && echo '{answer}' || exit 1\n", self.tmp)
@@ -506,7 +508,7 @@ class Sync(Harness):
 
     def test_a_merged_proposal_with_later_work_stays(self):
         worktree = self.proposal("grew", "MERGED")
-        self.write("skills/learn/SKILL.md", self.read("skills/learn/SKILL.md") + "\n\n", worktree)
+        self.write("library/skills/learn/SKILL.md", self.read("library/skills/learn/SKILL.md") + "\n\n", worktree)
         self.commit("a commit after the merge", cwd=worktree)
         self.assertEqual(self.sync().returncode, 0)
         self.assertTrue(os.path.exists(worktree))

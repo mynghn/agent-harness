@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Show one hook prompt from this repository. One script for every client."""
+"""Show one hook prompt from this repository's library. One script for every client."""
 import json
 import os
 import re
 import sys
 
-REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))  # the checkout that holds this script
+LIBRARY = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "library")  # in the checkout that holds this script
 NAMED = re.compile(r"<([a-z][a-z0-9_-]*)/>")  # the name of one block of the instruction file
 HOOKS = {"on-turn-start": ("claude", "codex", "antigravity")}  # each hook, and the clients that have it
 
@@ -15,9 +15,9 @@ def hook_prompt(hook):
     if os.environ.get("INSTRUCTION_REMINDER") == "off":
         return None  # the switch for one run
     try:
-        with open(os.path.join(REPO, "hook-prompts", hook + ".md"), encoding="utf-8") as f:
+        with open(os.path.join(LIBRARY, "hook-prompts", hook + ".md"), encoding="utf-8") as f:
             prompt = f.read()
-        with open(os.path.join(REPO, "instructions.md"), encoding="utf-8") as f:
+        with open(os.path.join(LIBRARY, "AGENTS.md"), encoding="utf-8") as f:
             instructions = f.read()
     except OSError:
         return None  # no prompt for this hook, or no instruction file

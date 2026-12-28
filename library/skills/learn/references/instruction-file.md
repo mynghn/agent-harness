@@ -1,10 +1,10 @@
 # The instruction file and the hook prompts
 
-Read this before you change `instructions.md` or a file under `hook-prompts/`.
+Read this before you change `library/AGENTS.md` or a file under `library/hook-prompts/`.
 
 ## The instruction file
 
-`instructions.md` is the one text that every client loads in every session. Each client's own path is a link to it, so the same text holds on every machine and for every client.
+`library/AGENTS.md` is the one text that every client loads in every session. Each client's own path is a link to it, so the same text holds on every machine and for every client.
 
 - It has no size limit, and it is kept as short as it can be. A line enters only when an agent would get the matter wrong without it, in every session, whatever the work. State the file's size before and after your change in the pull request.
 - It is made of tagged blocks with stable names, such as `<writing>` and `</writing>`, each tag alone on its line. A hook prompt names a block by its tag, so do not rename a block that a hook prompt names.
@@ -16,7 +16,7 @@ Read this before you change `instructions.md` or a file under `hook-prompts/`.
 
 ## The hook prompts
 
-A hook prompt is the user's text for one hook. The reminder shows `hook-prompts/on-turn-start.md` at the start of each turn, on all three clients, as extra context beside the user's prompt. A file is named for its hook, and `bin/check` refuses any other name.
+A hook prompt is the user's text for one hook. The reminder shows `library/hook-prompts/on-turn-start.md` at the start of each turn, on all three clients, as extra context beside the user's prompt. A file is named for its hook, and `bin/check` refuses any other name.
 
 A prompt can refer to a block of the instruction file in two ways.
 

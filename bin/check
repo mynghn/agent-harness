@@ -16,7 +16,7 @@ import sys
 
 sys.dont_write_bytecode = True  # loading the reminder below must leave no cache folder behind
 REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))  # the checkout that holds this script
-LIBRARY = ("skills/", "hook-prompts/", "evals/")  # the folders a proposal may change, beside instructions.md
+LIBRARY = "library"  # the folder of everything an agent reads, and the only one a proposal may change
 PROPOSAL = "ai/"  # the branch prefix of a proposal from the learn skill, by the Conventional Branch specification
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")  # a skill name, by the Agent Skills specification
 BLOCK_NAME = re.compile(r"<([a-z][a-z0-9_-]*)/>")  # a block named in a hook prompt
@@ -24,7 +24,7 @@ BLOCK_NAME = re.compile(r"<([a-z][a-z0-9_-]*)/>")  # a block named in a hook pro
 
 def reminder_hooks():
     """The hooks that the reminder beside this script has."""
-    path = os.path.join(REPO, "reminder", "remind")
+    path = os.path.join(REPO, "hooks", "remind")
     loader = importlib.machinery.SourceFileLoader("remind", path)
     module = importlib.util.module_from_spec(importlib.util.spec_from_loader("remind", loader))
     loader.exec_module(module)
@@ -54,13 +54,13 @@ def header(text):
 
 
 def check_skill(tree, name, problems):
-    path = os.path.join(tree, "skills", name, "SKILL.md")
-    where = f"skills/{name}/SKILL.md"
+    path = os.path.join(tree, LIBRARY, "skills", name, "SKILL.md")
+    where = f"{LIBRARY}/skills/{name}/SKILL.md"
     try:
         with open(path, encoding="utf-8") as f:
             text = f.read()
     except OSError:
-        problems.append(f"skills/{name} has no SKILL.md")
+        problems.append(f"{LIBRARY}/skills/{name} has no SKILL.md")
         return
     fields = header(text)
     if fields is None:
@@ -81,9 +81,9 @@ def check_skill(tree, name, problems):
 
 
 def check_hook_prompts(tree, problems):
-    folder = os.path.join(tree, "hook-prompts")
+    folder = os.path.join(tree, LIBRARY, "hook-prompts")
     try:
-        with open(os.path.join(tree, "instructions.md"), encoding="utf-8") as f:
+        with open(os.path.join(tree, LIBRARY, "AGENTS.md"), encoding="utf-8") as f:
             instructions = f.read()
     except OSError:
         instructions = ""
@@ -91,13 +91,13 @@ def check_hook_prompts(tree, problems):
     for entry in sorted(os.listdir(folder)):
         hook, extension = os.path.splitext(entry)
         if extension != ".md" or hook not in hooks:
-            problems.append(f"hook-prompts/{entry} is not named for a hook of the reminder: {', '.join(sorted(hooks))}")
+            problems.append(f"{LIBRARY}/hook-prompts/{entry} is not named for a hook of the reminder: {', '.join(sorted(hooks))}")
             continue
         with open(os.path.join(folder, entry), encoding="utf-8") as f:
             prompt = f.read()
         for tag in sorted(set(BLOCK_NAME.findall(prompt))):
             if not re.search(rf"^<{re.escape(tag)}>\n.*?^</{re.escape(tag)}>$", instructions, re.S | re.M):
-                problems.append(f"hook-prompts/{entry} names <{tag}/>, and instructions.md has no such block")
+                problems.append(f"{LIBRARY}/hook-prompts/{entry} names <{tag}/>, and {LIBRARY}/AGENTS.md has no such block")
 
 
 def git(tree, *arguments):
@@ -121,20 +121,21 @@ def check_proposal(tree, problems):
     changed = (git(tree, "diff", "--name-only", base) or "").splitlines()
     changed += (git(tree, "ls-files", "--others", "--exclude-standard") or "").splitlines()
     for path in sorted(set(changed)):
-        if path != "instructions.md" and not path.startswith(LIBRARY):
-            problems.append(f"branch {branch} is a proposal and changes {path}. A proposal changes only instructions.md, {', '.join(LIBRARY)}")
+        if not path.startswith(LIBRARY + "/"):
+            problems.append(f"branch {branch} is a proposal and changes {path}. A proposal changes only what is under {LIBRARY}/")
 
 
 def check(tree):
     problems = []
-    for path, kind in (("instructions.md", os.path.isfile), ("skills", os.path.isdir), ("hook-prompts", os.path.isdir)):
-        if not kind(os.path.join(tree, path)):
-            problems.append(f"{path} is missing")
-    if os.path.isdir(os.path.join(tree, "skills")):
-        for name in sorted(os.listdir(os.path.join(tree, "skills"))):
-            if os.path.isdir(os.path.join(tree, "skills", name)):
+    library = os.path.join(tree, LIBRARY)
+    for path, kind in (("AGENTS.md", os.path.isfile), ("skills", os.path.isdir), ("hook-prompts", os.path.isdir)):
+        if not kind(os.path.join(library, path)):
+            problems.append(f"{LIBRARY}/{path} is missing")
+    if os.path.isdir(os.path.join(library, "skills")):
+        for name in sorted(os.listdir(os.path.join(library, "skills"))):
+            if os.path.isdir(os.path.join(library, "skills", name)):
                 check_skill(tree, name, problems)
-    if os.path.isdir(os.path.join(tree, "hook-prompts")):
+    if os.path.isdir(os.path.join(library, "hook-prompts")):
         check_hook_prompts(tree, problems)
     check_proposal(tree, problems)
     return problems

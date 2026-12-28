@@ -3,9 +3,9 @@
 
 Usage: bin/install [-n]
 
-It makes links to the instruction file, to each skill and to the reminder, and
-adds the reminder's entry to the hook files of Codex and Antigravity. It replaces nothing that it did
-not link. With one name already taken it stops before changing anything.
+It makes links to the instruction file, to each skill and to the hook programs,
+and adds an entry for them to the hook files of Codex and Antigravity. It
+replaces nothing that it did not link. With one name already taken it stops before changing anything.
 -n prints what it would do and changes nothing.
 """
 import json
@@ -15,7 +15,8 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))  # the checkout that holds this script
 HOME = os.path.realpath(os.path.expanduser("~"))
-INSTRUCTIONS = os.path.join(REPO, "instructions.md")
+LIBRARY = os.path.join(REPO, "library")
+INSTRUCTIONS = os.path.join(LIBRARY, "AGENTS.md")
 # each client's settings folder, and its path for the instruction file
 CLIENTS = (
     (".claude", ".claude/CLAUDE.md"),
@@ -23,8 +24,8 @@ CLIENTS = (
     (".gemini/config", ".gemini/config/AGENTS.md"),
 )
 FORMER_HOME = ".config/AGENTS.md"  # where the instruction file lived before this repository
-REMIND = "/reminder/remind "  # the reminder, as a hook entry names it after the checkout's path
-ENTRY = "instruction-reminder"  # the reminder's named entry in Antigravity's hook file
+REMIND = "/hooks/remind "  # the reminder, as a hook entry names it after the checkout's path
+ENTRY = "agent-harness"  # the name of this repository's plugin in Claude Code and of its entry in Antigravity's hook file
 
 
 def home(path):
@@ -69,7 +70,7 @@ def read_json(path, taken):
             return text, data
     except ValueError:
         pass
-    taken.append(f"{path} is not a JSON object, so the reminder's entry cannot be added")
+    taken.append(f"{path} is not a JSON object, so this repository's entry cannot be added")
     return None
 
 
@@ -94,7 +95,7 @@ def codex_hooks(taken):
         groups[:] = [group for group in groups if group.get("hooks")]
         groups.append({"hooks": [{"type": "command", "command": command}]})  # last, so that no trusted entry changes its place
     except (AttributeError, TypeError):
-        taken.append(f"{home('.codex/hooks.json')} is not the JSON that Codex documents, so the reminder's entry cannot be added")
+        taken.append(f"{home('.codex/hooks.json')} is not the JSON that Codex documents, so this repository's entry cannot be added")
         return None
     return write_json(text, data)
 
@@ -132,13 +133,13 @@ def main():
         else:
             skipped.append(f"~/{folder} is absent, so that client gets nothing")
     skill_folders = [".agents/skills"] + ([".claude/skills"] if ".claude" in present else [])
-    skills = sorted(name for name in os.listdir(os.path.join(REPO, "skills")) if os.path.isdir(os.path.join(REPO, "skills", name)))
+    skills = sorted(name for name in os.listdir(os.path.join(LIBRARY, "skills")) if os.path.isdir(os.path.join(LIBRARY, "skills", name)))
     for folder in skill_folders:
         for name in skills:
-            plan_link(home(os.path.join(folder, name)), os.path.join(REPO, "skills", name), links, taken)
+            plan_link(home(os.path.join(folder, name)), os.path.join(LIBRARY, "skills", name), links, taken)
     if ".claude" in present:
-        plan_link(home(".claude/skills/instruction-reminder"), os.path.join(REPO, "reminder"), links, taken)
-    hook_files = []  # each hook file that needs the reminder's entry, with its new text and a note
+        plan_link(home(".claude/skills/" + ENTRY), os.path.join(REPO, "hooks"), links, taken)  # Claude Code loads it as a plugin
+    hook_files = []  # each hook file that needs this repository's entry, with its new text and a note
     if ".codex" in present:
         hook_files.append((home(".codex/hooks.json"), codex_hooks(taken), ". Trust it once in Codex with /hooks"))
     if ".gemini/config" in present:
@@ -173,7 +174,7 @@ def main():
     for path, hook_text, note in hook_files:
         if hook_text is None:
             continue
-        print(f"install: add the reminder's entry to {tilde(path)}{note}")
+        print(f"install: add this repository's entry to {tilde(path)}{note}")
         if not dry_run:
             with open(path, "w", encoding="utf-8") as f:
                 f.write(hook_text)

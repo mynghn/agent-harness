@@ -1,4 +1,6 @@
 {
+  "name": "agent-harness",
+  "description": "Runs the hook programs of the agent-harness repository.",
   "hooks": {
     "UserPromptSubmit": [
       {

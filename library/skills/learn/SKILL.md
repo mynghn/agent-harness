@@ -15,10 +15,10 @@ context when the situation returns.
 
 ## How to do the work
 
-The library is a public repository. Its live checkout is
-`~/.local/share/agent-harness`. It holds the user's instruction
-file, `instructions.md`, their skills and their hook prompts. You propose a
-change, and the user merges it.
+The library is the folder `library` of the user's public repository, whose
+live checkout is `~/.local/share/agent-harness`. It holds the user's
+instruction file, `AGENTS.md`, their skills and their hook prompts. You
+propose a change, and the user merges it.
 
 Where you run decides how you work. Called by name, work in the user's
 session and discuss. Otherwise this work belongs in a fork of the
@@ -33,8 +33,8 @@ no way to fork, tell the user in one line that this skill is due, and stop.
    name, read what the user named: an instruction, a repository's memory, all
    memory, or sessions. Use only what you can point to, a message of the
    user's or a result, and guess nothing about the user.
-2. Search before you conclude: `instructions.md`, every `SKILL.md`, and the
-   conversation, for which skills loaded and which resources were read. Read
+2. Search before you conclude: the instruction file, every `SKILL.md`, and
+   the conversation, for which skills loaded and which resources were read. Read
    the client's memory for this repository for two things: whether the user
    gave this correction in an earlier session, and how they worded it. A note
    there is evidence and not yet a lesson. Look at the open pull requests
@@ -94,8 +94,8 @@ one would help with your finding, recommend it in one line: the command,
 what it shows, and whether it is billed. The user runs it, not you. In a
 fork the recommendation goes in the remark and in your result.
 
-Change only `instructions.md` and the folders `skills`, `hook-prompts` and
-`evals`. Leave the programs and the client's memory as they are. Quote only
+Change only what is under `library/`. Leave the programs and the client's
+memory as they are. Quote only
 the user's own words from a session. The library is public, so leave out
 what is plainly private, such as a secret, a person's name or another
 project's details.
@@ -104,8 +104,8 @@ project's details.
 
 - Read `references/repairs.md` when you decide the change.
 - Read `references/pull-request.md` when you open the pull request.
-- Read `references/instruction-file.md` before you change `instructions.md`
-  or a hook prompt.
+- Read `references/instruction-file.md` before you change the instruction
+  file or a hook prompt.
 - Read `references/native-tools.md` once you have a finding. It lists the
   client's own tools that you may recommend, and says where the session id
   is. Read it too before you write longer guidance or a new skill, and
