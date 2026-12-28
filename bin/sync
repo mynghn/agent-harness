@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Bring this checkout to the merged state on GitHub, and install it.
+
+Usage: bin/sync
+
+Run it after you merge a pull request, and on another machine before work.
+It checks the fetched commit before anything goes live, and it stops when the
+checkout has changes of its own or cannot fast-forward.
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))  # the checkout that holds this script
+PROPOSALS = os.path.join(os.path.realpath(os.path.expanduser("~")), ".cache", "agent-harness")  # worktrees of pull requests
+
+
+def git(*arguments, check=True):
+    done = subprocess.run(["git", "-C", REPO, *arguments], capture_output=True, text=True)
+    if check and done.returncode != 0:
+        sys.exit(f"sync: git {' '.join(arguments)} failed: {done.stderr.strip()}")
+    return done
+
+
+def update():
+    """Fast-forward to origin/main, after the fetched commit has passed its own check."""
+    git("fetch", "--prune", "origin")
+    if git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip() != "main":
+        sys.exit("sync: the checkout is not on main, so nothing was changed")
+    if git("status", "--porcelain").stdout.strip():
+        sys.exit("sync: the checkout has changes of its own, so nothing was changed")
+    if git("merge-base", "--is-ancestor", "HEAD", "origin/main", check=False).returncode != 0:
+        sys.exit("sync: main cannot fast-forward to origin/main, so nothing was changed")
+    if git("rev-parse", "HEAD").stdout == git("rev-parse", "origin/main").stdout:
+        return
+    tree = tempfile.mkdtemp(prefix="agent-harness-check-")
+    try:
+        git("worktree", "add", "--detach", tree, "origin/main")
+        checked = subprocess.run([os.path.join(tree, "bin", "check"), tree])
+    finally:
+        git("worktree", "remove", "--force", tree, check=False)
+        shutil.rmtree(tree, ignore_errors=True)
+    if checked.returncode != 0:
+        sys.exit("sync: the fetched commit fails its check, so what was live stays live")
+    git("merge", "--ff-only", "origin/main")
+    print(f"sync: now at {git('rev-parse', '--short', 'HEAD').stdout.strip()}")
+
+
+def merged_proposals():
+    """Each worktree under the proposals folder whose pull request was merged at the commit the branch holds."""
+    path = branch = None
+    for line in git("worktree", "list", "--porcelain").stdout.splitlines() + [""]:
+        if line.startswith("worktree "):
+            path, branch = line[len("worktree ") :], None
+        elif line.startswith("branch refs/heads/"):
+            branch = line[len("branch refs/heads/") :]
+        elif not line and path and branch and os.path.realpath(path).startswith(PROPOSALS + os.sep):
+            try:
+                asked = subprocess.run(
+                    ["gh", "pr", "view", branch, "--json", "state,headRefOid"], cwd=REPO, capture_output=True, text=True
+                )
+            except OSError:
+                print("sync: gh is not installed, so merged proposals stay in place")
+                return
+            if asked.returncode == 0:
+                pull_request = json.loads(asked.stdout)
+                if pull_request["state"] == "MERGED" and pull_request["headRefOid"] == git("rev-parse", branch).stdout.strip():
+                    yield path, branch
+
+
+def clean_up():
+    for path, branch in list(merged_proposals()):
+        if git("worktree", "remove", path, check=False).returncode != 0:
+            print(f"sync: {path} was merged and has changes of its own, so it stays")
+            continue
+        git("branch", "-D", branch)
+        print(f"sync: removed the merged proposal {branch}")
+
+
+def main():
+    if sys.argv[1:] != ["--updated"]:
+        update()
+        os.execv(sys.executable, [sys.executable, os.path.join(REPO, "bin", "sync"), "--updated"])  # the new version does the rest
+    if subprocess.run([os.path.join(REPO, "bin", "install")]).returncode != 0:
+        sys.exit(1)
+    clean_up()
+
+
+if __name__ == "__main__":
+    main()

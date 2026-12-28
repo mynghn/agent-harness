@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Link this checkout into the clients on this machine.
+
+Usage: bin/install [-n]
+
+It makes links to the instruction file, to each skill and to the reminder, and
+adds the reminder's entry to Codex's hook file. It replaces nothing that it did
+not link. With one name already taken it stops before changing anything.
+-n prints what it would do and changes nothing.
+"""
+import json
+import os
+import subprocess
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))  # the checkout that holds this script
+HOME = os.path.realpath(os.path.expanduser("~"))
+INSTRUCTIONS = os.path.join(REPO, "instructions.md")
+# each client's settings folder, and its path for the instruction file
+CLIENTS = (
+    (".claude", ".claude/CLAUDE.md"),
+    (".codex", ".codex/AGENTS.md"),
+    (".gemini/config", ".gemini/config/AGENTS.md"),
+)
+FORMER_HOME = ".config/AGENTS.md"  # where the instruction file lived before this repository
+REMIND = "/reminder/remind on-turn-start"  # how the reminder's Codex entry ends
+
+
+def home(path):
+    return os.path.join(HOME, path)
+
+
+def tilde(path):
+    """A path under the home folder, written with ~ so that one hook file fits every machine."""
+    return "~" + path[len(HOME) :] if path.startswith(HOME + os.sep) else path
+
+
+def points_into_repo(path):
+    """Whether a link was made by this program, alive or dead."""
+    return os.path.islink(path) and os.path.join(os.path.dirname(path), os.readlink(path)).startswith(REPO + os.sep)
+
+
+def plan_link(path, target, links, taken, takeover=False):
+    """Plan one link at path. A path that holds something else is reported as taken."""
+    if os.path.islink(path):
+        if os.path.realpath(path) == os.path.realpath(target):
+            return  # in place already
+        handed_over = takeover and os.path.realpath(path) == os.path.realpath(home(FORMER_HOME))
+        if not points_into_repo(path) and not handed_over:
+            taken.append(f"{path} is a link to {os.readlink(path)}")
+            return
+    elif os.path.lexists(path):
+        taken.append(f"{path} exists and is not a link from this repository")
+        return
+    links.append((path, target))
+
+
+def codex_hooks(taken):
+    """The new text of Codex's hook file, or None when it needs no change."""
+    path = home(".codex/hooks.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+    except FileNotFoundError:
+        text = ""
+    try:
+        data = json.loads(text) if text.strip() else {}
+        groups = data.setdefault("hooks", {}).setdefault("UserPromptSubmit", [])
+        commands = [handler.get("command", "") for group in groups for handler in group.get("hooks", [])]
+    except (ValueError, AttributeError, TypeError):
+        taken.append(f"{path} is not the JSON that Codex documents, so the reminder's entry cannot be added")
+        return None
+    command = tilde(REPO) + REMIND
+    if command in commands:
+        return None
+    for group in groups:  # an entry from a checkout that sat elsewhere
+        group["hooks"] = [handler for handler in group.get("hooks", []) if not handler.get("command", "").endswith(REMIND)]
+    groups[:] = [group for group in groups if group.get("hooks")]
+    groups.append({"hooks": [{"type": "command", "command": command}]})  # last, so that no trusted entry changes its place
+    return json.dumps(data, indent=2, ensure_ascii=False) + ("\n" if text.endswith("\n") or not text else "")
+
+
+def main():
+    dry_run = sys.argv[1:] == ["-n"]
+    if sys.argv[1:] and not dry_run:
+        sys.exit(__doc__.strip())
+    if not os.path.isdir(os.path.join(REPO, ".git")):
+        sys.exit("install: run this from the main checkout, not from a worktree or a copy")
+    if subprocess.run([os.path.join(REPO, "bin", "check")]).returncode != 0:
+        sys.exit("install: the check failed, so nothing was changed")
+
+    links, taken, skipped = [], [], []
+    present = [folder for folder, _ in CLIENTS if os.path.isdir(home(folder))]
+    for folder, path in CLIENTS:
+        if folder in present:
+            plan_link(home(path), INSTRUCTIONS, links, taken, takeover=True)
+        else:
+            skipped.append(f"~/{folder} is absent, so that client gets nothing")
+    skill_folders = [".agents/skills"] + ([".claude/skills"] if ".claude" in present else [])
+    skills = sorted(name for name in os.listdir(os.path.join(REPO, "skills")) if os.path.isdir(os.path.join(REPO, "skills", name)))
+    for folder in skill_folders:
+        for name in skills:
+            plan_link(home(os.path.join(folder, name)), os.path.join(REPO, "skills", name), links, taken)
+    if ".claude" in present:
+        plan_link(home(".claude/skills/instruction-reminder"), os.path.join(REPO, "reminder"), links, taken)
+    hook_text = codex_hooks(taken) if ".codex" in present else None
+    wanted = {path for path, _ in links}
+    dead = [
+        os.path.join(home(folder), name)
+        for folder in skill_folders
+        if os.path.isdir(home(folder))
+        for name in sorted(os.listdir(home(folder)))
+        if points_into_repo(os.path.join(home(folder), name))
+        and not os.path.exists(os.path.join(home(folder), name))
+        and os.path.join(home(folder), name) not in wanted
+    ]
+
+    if taken:
+        for line in taken:
+            print(f"install: {line}", file=sys.stderr)
+        sys.exit("install: a name is taken, so nothing was changed")
+    for line in skipped:
+        print(f"install: {line}")
+    override = home(".codex/AGENTS.override.md")
+    if ".codex" in present and os.path.isfile(override) and os.path.getsize(override):
+        print(f"install: {tilde(override)} is not empty, and Codex reads it in place of the instruction file")
+    for path, target in links:
+        print(f"install: link {tilde(path)} -> {tilde(target)}")
+        if not dry_run:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            if os.path.islink(path):
+                os.remove(path)
+            os.symlink(target, path)
+    if hook_text is not None:
+        print(f"install: add the reminder's entry to {tilde(home('.codex/hooks.json'))}. Trust it once in Codex with /hooks")
+        if not dry_run:
+            with open(home(".codex/hooks.json"), "w", encoding="utf-8") as f:
+                f.write(hook_text)
+    for path in dead:
+        print(f"install: remove {tilde(path)}, whose target is gone")
+        if not dry_run:
+            os.remove(path)
+
+
+if __name__ == "__main__":
+    main()

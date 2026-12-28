@@ -1,0 +1,4 @@
+{
+  "name": "instruction-reminder",
+  "description": "Shows the hook prompt from the agent-harness repository at the start of a turn."
+}
