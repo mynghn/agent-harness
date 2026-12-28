@@ -31,7 +31,7 @@ flowchart TD
 | Make it live | `bin/sync` | `bin/sync` and `bin/install` |
 | Keep a missed block in view | The reminder | `hooks/remind` and `library/hook-prompts/` |
 
-I can also start the skill by name, on an instruction, on a client's memory notes, or on sessions I name. Then it works in my session as a discussion.
+I can also start the skill by name, on an instruction, on a client's memory notes, on sessions I name, or on an idea of my own for a new skill. Then it works in my session as a discussion.
 
 ## Terms
 

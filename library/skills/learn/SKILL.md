@@ -1,6 +1,6 @@
 ---
 name: learn
-description: Turns a correction from the user into one proposed change to their library of guidance, as a pull request they merge. Use when the user repeats a correction, says that one holds from now on, corrects what a lesson or memory note already covers, or asks for this skill by name.
+description: Turns a correction from the user, or an idea of theirs for a new skill, into one proposed change to their library of guidance, as a pull request they merge. Use when the user repeats a correction, says that one holds from now on, corrects what a lesson or memory note already covers, wants a new skill or new guidance of their own written, or asks for this skill by name.
 ---
 
 The user corrects an agent so that no agent makes that mistake again. This
@@ -78,7 +78,10 @@ then takes the matter up with you, you are in a live session from that
 point.
 
 Called by name you are in a live session. Discuss before you draft: ask what
-the user means, propose wording, and let them settle it. Longer guidance is
+the user means, propose wording, and let them settle it. When the user brings
+an idea of their own with no correction behind it, there is no finding to
+reach: search as step 2 says for guidance that already covers it, then
+discuss and write as for longer guidance. Longer guidance is
 written only this way, because its content is with the user and not in the
 conversation. Before you draft longer guidance or a new skill, read
 `references/native-tools.md`. If your catalog has the client's own authoring
