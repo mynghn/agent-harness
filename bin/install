@@ -45,6 +45,9 @@ def plan_link(path, target, links, taken, takeover=False):
     if os.path.islink(path):
         if os.path.realpath(path) == os.path.realpath(target):
             return  # in place already
+        pointee = os.path.normpath(os.path.join(os.path.dirname(path), os.readlink(path)))
+        if (pointee, target) in links:
+            return  # it points at a link that this run makes, as the Skills CLI links ~/.claude/skills
         handed_over = takeover and os.path.realpath(path) == os.path.realpath(home(FORMER_HOME))
         if not points_into_repo(path) and not handed_over:
             taken.append(f"{path} is a link to {os.readlink(path)}")

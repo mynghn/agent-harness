@@ -35,6 +35,18 @@ git clone https://github.com/mynghn/agent-harness ~/.local/share/agent-harness
 
 It replaces nothing that it did not link. When a name is already taken it says which, and changes nothing. The one exception is a link to `~/.config/AGENTS.md`, the instruction file's former home, which it takes over.
 
+## Move a machine over from the dotfiles
+
+Until now my dotfiles wrote the instruction file and deployed my own skills. On a machine that still has those, the order matters, because the dotfiles would write their links and folders back.
+
+1. Apply the dotfiles change that stops writing the instruction file, stops owning the three links to it, and removes the deployed folders of the skills that now live here.
+2. Remove the hand-made folder `~/.agents/skills/tiro`. No installer owns it, so nothing else will.
+3. Bring the checkout to the merged state. The first time there is no `bin/sync` in it yet, so run `git -C ~/.local/share/agent-harness pull --ff-only origin main`.
+4. Run `bin/install -n`, read what it would do, then run `bin/install`.
+5. Delete `~/.config/AGENTS.md`, which no client reads any more.
+
+`bin/install` stops at step 4 and names what is in the way when an earlier step was skipped.
+
 ## After a merge
 
 ```sh

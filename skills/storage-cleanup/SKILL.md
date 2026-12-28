@@ -10,8 +10,6 @@ metadata:
 
 Free disk space on this machine by deleting what is provably disposable, including things that look precious at first glance: agent worktrees, their leftover files, tool caches.
 
-The two scripts are in this skill's folder. A path below that starts with `scripts/` is relative to that folder.
-
 ## Choose the mode first
 
 This skill has two distinct modes. Pick the mode before doing anything; if neither condition holds, **stop now and do nothing**. Mentioning "clean up", "disk", or "worktrees" in an unrelated request is never a trigger.
@@ -75,7 +73,7 @@ Skip any tool that is not installed, currently busy in another process, or refus
 If free space is still below the stop target after Step A2, run a read-only survey with a stricter **7-day** idle window:
 
 ```sh
-python3 scripts/survey.py --min-idle-days 7 > "$TMPDIR/storage-survey.json"
+python3 ~/.agents/skills/storage-cleanup/scripts/survey.py --min-idle-days 7 > "$TMPDIR/storage-survey.json"
 ```
 
 Exclude checkouts of unsettled T3 Code threads and pinned/unarchived Codex chats (same checks as Step 2 below). Then remove **only** `verdict == "remove"` worktrees, one batch of up to 50 at a time, re-measuring after each batch and stopping once the stop target is met:
@@ -83,7 +81,7 @@ Exclude checkouts of unsettled T3 Code threads and pinned/unarchived Codex chats
 ```sh
 out=~/storage-recovery/$(date +%Y%m%d-%H%M%S)-auto
 jq -j '[.worktrees[] | select(.verdict == "remove")][:50][] | .path + "\u0000"' "$TMPDIR/storage-survey.json" \
-  | xargs -0 python3 scripts/reclaim.py --remove-only --min-idle-days 7 --out "$out"
+  | xargs -0 python3 ~/.agents/skills/storage-cleanup/scripts/reclaim.py --remove-only --min-idle-days 7 --out "$out"
 ```
 
 `reclaim.py --remove-only` enforces the autonomous boundary in code: it removes only worktrees whose fresh verdict is `remove` (no `--force`, no salvage tarballs/bundles), skips `salvage`/`ask`/`skip` untouched, and rejects `--confirmed` and `--no-pr-check`.
@@ -114,7 +112,7 @@ Record free space on the data volume: `df -h /System/Volumes/Data` on macOS, `df
 `git worktree remove` keeps the branch and its commits in the repository. It loses: uncommitted changes (including edits hidden by `--assume-unchanged` or `--skip-worktree`), untracked files, ignored files (removed silently, even without `--force`), commits reachable only from that worktree's HEAD or HEAD reflog, and commits of submodules initialised in it. The survey checks each of these.
 
 ```sh
-python3 scripts/survey.py > "$TMPDIR/storage-survey.json"
+python3 ~/.agents/skills/storage-cleanup/scripts/survey.py > "$TMPDIR/storage-survey.json"
 jq '.summary' "$TMPDIR/storage-survey.json"
 ```
 
@@ -141,7 +139,7 @@ Then remove everything with verdict `remove` or `salvage` (paths are passed NUL-
 ```sh
 out=~/storage-recovery/$(date +%Y%m%d-%H%M%S)
 jq -j '.worktrees[] | select(.verdict == "remove" or .verdict == "salvage") | .path + "\u0000"' "$TMPDIR/storage-survey.json" \
-  | xargs -0 -n 50 python3 scripts/reclaim.py --out "$out"
+  | xargs -0 -n 50 python3 ~/.agents/skills/storage-cleanup/scripts/reclaim.py --out "$out"
 ```
 
 `reclaim.py` inspects each path again right before acting and follows the new verdict, so a worktree that changed since the survey is saved or skipped, not lost. It writes bundles, patches (checked to apply to HEAD) and tarballs plus a `receipt.jsonl` (path, branch, head commit, what was saved) to the output folder; its docstring lists the restore commands. Hundreds of worktrees take more than an hour, longer than a background command may run, so start one background command per batch of about 50 paths (the `xargs -n 50` above, split across commands) and wait for each command's completion notice. Do not poll with `pgrep -f <script name>`: the waiting command's own command line contains the name, so it never sees the work end. If a run is cut off anyway, the folder it was working on is left half-deleted, which is safe, because saving happens first. Resume with the paths not yet in `receipt.jsonl` and a new `--out` folder; the script refuses to overwrite earlier saved copies.

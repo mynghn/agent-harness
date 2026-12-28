@@ -66,13 +66,16 @@ no way to fork, tell the user in one line that this skill is due, and stop.
 7. Open a pull request with `references/pull-request.md`. End it with the
    session line: the client you run in and its id for this session, read
    as `references/native-tools.md` says. Write the id only, never a path.
-   Return the lesson and the link in at most three lines.
+   Return the lesson and the link in at most three lines. If the push or
+   the pull request is refused, return the lesson, the worktree's path and
+   what was refused, and stop.
 
 In a fork you work unattended, so keep to one lesson: one line added, reworded
 or moved. A small change is quick for the user to judge. If the matter needs
 more than a lesson, such as longer guidance or an enforced rule, say so in
 the pull request's remark and in your result, and stop there. If the user
-then joins you in the fork, you are in a live session from that point.
+then takes the matter up with you, you are in a live session from that
+point.
 
 Called by name you are in a live session. Discuss before you draft: ask what
 the user means, propose wording, and let them settle it. Longer guidance is

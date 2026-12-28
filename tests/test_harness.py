@@ -279,6 +279,43 @@ class Install(Harness):
         self.assert_link(".gemini/config/AGENTS.md", "instructions.md")
         self.assertEqual(self.read(".config/AGENTS.md", self.home), "the former text\n")  # left for its owner to remove
 
+    def test_a_machine_that_moves_over_from_the_dotfiles(self):
+        own = sorted(os.listdir(os.path.join(self.repo, "skills")))
+        own.remove("learn")
+        self.write(".config/AGENTS.md", "the former text\n", self.home)
+        for relative, target in ((".claude/CLAUDE.md", "../.config/AGENTS.md"), (".codex/AGENTS.md", "../.config/AGENTS.md"),
+                                 (".gemini/config/AGENTS.md", "../../.config/AGENTS.md")):
+            os.symlink(target, self.path(relative))
+        for name in own + ["third-party"]:  # deployed folders, and one skill that another installer owns
+            self.write(f".agents/skills/{name}/SKILL.md", "deployed\n", self.home)
+        os.makedirs(self.path(".claude/skills"))
+        for name in ("tiro", "third-party"):  # linked as the Skills CLI links them
+            os.symlink(f"../../.agents/skills/{name}", self.path(f".claude/skills/{name}"))
+        for name in own:
+            if name != "tiro":
+                self.write(f".claude/skills/{name}/SKILL.md", "deployed\n", self.home)
+        before = self.snapshot()
+        done = self.install()
+        self.assertEqual(done.returncode, 1)  # the deployed folders are in the way
+        for name in own:
+            self.assertIn(self.path(f".agents/skills/{name}"), done.stderr)
+        self.assertNotIn("third-party", done.stderr)
+        self.assertEqual(self.snapshot(), before)
+        for name in own:  # what the dotfiles' release and one manual step remove
+            shutil.rmtree(self.path(f".agents/skills/{name}"))
+            if name != "tiro":
+                shutil.rmtree(self.path(f".claude/skills/{name}"))
+        done = self.install()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        for name in own + ["learn"]:
+            self.assert_link(f".agents/skills/{name}", f"skills/{name}")
+            self.assert_link(f".claude/skills/{name}", f"skills/{name}")
+        self.assertEqual(os.readlink(self.path(".claude/skills/tiro")), "../../.agents/skills/tiro")  # kept as it was
+        self.assertEqual(self.read(".agents/skills/third-party/SKILL.md", self.home), "deployed\n")
+        for relative in (".claude/CLAUDE.md", ".codex/AGENTS.md", ".gemini/config/AGENTS.md"):
+            self.assert_link(relative, "instructions.md")
+        self.assertEqual(self.install().stdout, "")
+
     def test_other_entries_in_the_codex_hook_file_survive(self):
         theirs = {"hooks": {"PreToolUse": [{"matcher": "^apply_patch$", "hooks": [{"type": "command", "command": "~/guard.sh"}]}],
                             "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "~/theirs.sh"}]}]}, "other": "é"}
