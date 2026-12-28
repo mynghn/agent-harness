@@ -1,0 +1,191 @@
+# The learning loop
+
+When I correct an agent twice, I want no agent to need that correction again, in any client, on any machine. The learning loop is how that happens here: a correction becomes one small change to the library, proposed by an agent as a pull request, and it is live for every client once I merge it.
+
+Two sources name the practice. One calls it harness engineering: when an agent makes a mistake, you "engineer a solution such that the agent never makes that mistake again" ([Hashimoto][hashimoto]). The Agent Skills standard gives the step itself: "When an agent makes a mistake you have to correct, add the correction to the gotchas section" ([best practices][skills-bp]). The loop does that step for me, and leaves the decision with me.
+
+This document gives the design and its reasons. The rules an agent follows are in the `learn` skill's own files, and this document points at them instead of repeating them.
+
+## The loop
+
+```mermaid
+flowchart TD
+    correction["I correct the agent, again or for good"] --> fork["The agent starts a fork of the conversation"]
+    fork --> fix["The agent makes the fix in my session"]
+    fork --> finding["The fork follows the learn skill and reaches one finding"]
+    finding --> change["One change in a worktree, checked by bin/check"]
+    change --> pr["A pull request"]
+    pr --> merge["I settle the wording and merge"]
+    merge --> sync["bin/sync brings the checkout to the merged commit"]
+    sync --> live["Every client loads it from the next session"]
+    live -.-> correction
+```
+
+| Step | Who | Defined in |
+| --- | --- | --- |
+| Notice that a correction is repeated, or that I said it holds from now on | The agent in my session | The `<corrections>` block of `library/AGENTS.md` |
+| Start a fork first, then make the fix | The agent in my session | The same block |
+| Find why the correction was needed, and decide one change | The fork | `library/skills/learn/SKILL.md` and `references/repairs.md` |
+| Check the change and open a pull request | The fork | `references/pull-request.md`, and `bin/check` |
+| Settle the wording and merge | I | Nothing. No agent merges |
+| Make it live | `bin/sync` | `bin/sync` and `bin/install` |
+| Keep a missed block in view | The reminder | `hooks/remind` and `library/hook-prompts/` |
+
+I can also start the skill by name, on an instruction, on a client's memory notes, or on sessions I name. Then it works in my session as a discussion.
+
+## Terms
+
+| Term | Meaning |
+| --- | --- |
+| Client | The program an agent runs in: Claude Code, Codex or Antigravity |
+| Library | The folder `library`: the instruction file, the skills, the hook prompts and, later, stored cases |
+| Instruction file | `library/AGENTS.md`, the one text that every client loads in every session |
+| Lesson | One or two sentences of corrected instruction, with the reason |
+| Longer guidance | Principles, procedure and taste: the rest of a skill's instructions, and its resources |
+| Finding | The skill's answer to one question: why did the agent need this correction, given the guidance it had? |
+| Fork | A copy of the conversation in an agent of its own, where the skill is followed outside my task |
+| Hook prompt | My text for one hook. It names blocks of the instruction file |
+| Reminder | The script that shows a hook prompt when a client runs that hook |
+| Client's memory | Notes that a client writes for itself, such as Claude Code's auto memory |
+
+## The decisions, and why
+
+### A change enters only as a pull request that I merge
+
+An agent proposes and never merges. OWASP's advice for agent memory is the reason: "Prevent automatic re-ingestion of an agent's own generated outputs into trusted memory" ([OWASP][owasp]). A reference model for language agents says why this store needs more care than notes do: writing to an agent's procedures "is significantly riskier than writing to episodic or semantic memory, as it can easily introduce bugs or allow an agent to subvert its designers' intentions" ([CoALA][coala]). Antigravity's own `/learn` command keeps the same order: "the agent never edits configuration files immediately" ([Antigravity][ag-learn]).
+
+An agent's proposal changes the library only. `bin/check` refuses a proposal branch that touches anything outside `library/`, so agents propose text and never programs.
+
+### Two signals start it, and nothing else does
+
+The signals are a repeated correction and a correction that I say holds from now on. The agent recognises both by meaning, and no program matches words or counts turns. Both have a precedent. Antigravity's guide lists "You repeat the same correction" as the sign of a "Standing convention stuck in chat" ([Antigravity][ag-prompting]). The review prompt of Hermes Agent says to "never turn a one-off request into a standing preference" "unless the user marked it general ('always', 'from now on', 'remember')" ([Hermes][hermes-review]).
+
+Three kinds of correction make no lesson: one that holds for this task only, one about operating a single client, and one that says a tool is broken, which can change tomorrow.
+
+### The work happens in a fork, started before the fix
+
+A fork made at the correction holds the mistake and my words, and none of the repair work that follows. Nothing is summarised or read again, and my task is not held up. On Claude Code a fork "runs in the background while you keep working" ([Claude Code][cc-subagents]). Hermes Agent starts its own review the same way, "replaying the conversation" from a warm cache ([Hermes][hermes-memory]).
+
+The price is that the fork never sees how the fix ended. If I correct again during the fix, a second fork may start, so the skill looks at the open pull requests before it proposes.
+
+### Unattended, one lesson. Longer guidance only with me
+
+One question separates the two kinds of writing: is the content already in the conversation? A correction pins a lesson down, so a fork can draft it and I can judge it quickly. Longer guidance is with me, not in the conversation, so it is written in a live session. The risk of letting an agent rewrite freely has a name: "context collapse, where iterative rewriting erodes details over time" ([ACE][ace]).
+
+A fork may remark that longer guidance or an enforced rule looks due. It quotes what it saw and stops. Every pull request ends with a session line, the client's name and its id for the session, so that I can return to the fork that wrote it.
+
+### Four findings, and a repair for each
+
+The repair depends on why the correction was needed. No guidance covered the mistake. Or guidance existed but was not in context. Or it was in context and not followed. Or it was followed where it does not apply. `references/repairs.md` holds the repair for each.
+
+### Five places in one order
+
+A lesson can sit in five places, from the one an agent sees least often to the one it sees most often: a resource of a skill, the lessons section of a skill, the instruction file, the instruction file with its block named in a hook prompt, and the same with the block copied in full by the hook.
+
+A lesson starts where it applies, not where it would be loudest. Claude Code draws that line for its own file, which is for "facts Claude should hold in every session" ([Claude Code][cc-memory]). The standard draws it inside a skill: "Keep gotchas in `SKILL.md` where the agent reads them before encountering the situation. A separate reference file works if you tell the agent when to load it" ([best practices][skills-bp]).
+
+A lesson moves up one place only after it was missed where it sits, so every move answers an observed miss. It moves down when it is applied where it does not fit, or when a newer model no longer needs it there. The higher places are paid for in every session. Each lesson has one home, and nothing is copied to a second place.
+
+### A lesson of judgment stays a principle
+
+A lesson about one exact command, path or event is worded exactly. A lesson of judgment is a line I draw case by case, so it stays a principle with its reason and never becomes an always-rule. The standard says: "Match the specificity of your instructions to the fragility of the task", and that explaining why "can be more effective than rigid directives" ([best practices][skills-bp]). Anthropic's own authoring skill calls "writing ALWAYS or NEVER in all caps, or using super rigid structures" a "yellow flag" ([skill-creator][skill-creator]).
+
+A rule that must hold every time is a different thing: "If a rule must hold every time, make it a hook rather than a prompt instruction" ([Claude Code][cc-features]). Such a rule is code, so it is written with me, and a fork only remarks that one is due.
+
+### One text for every client
+
+A lesson is worded for any agent that does the work, not for an agent in one client or on one model. No client gets its own version of a skill, because a second version must be kept in step by hand and a lesson would have two homes. A correction that is only about operating one client stays in that client's memory.
+
+### The reminder names blocks at the start of a turn
+
+A correction arrives as a prompt, which starts a turn. So the start-of-turn hook is where a block that was missed can be pointed at again. The hook prompt names a block, and the block itself is already in context because the session loaded the instruction file. A name is cheap where it counts: Claude Code "inserts it into the conversation at the point where the hook fired" ([Claude Code][cc-hooks]), so whatever a hook shows is paid for again at every prompt.
+
+This part goes against the vendors' general advice, and it is kept small for that reason. Claude Code says: "For instructions that never change, prefer CLAUDE.md" ([Claude Code][cc-hooks]). Codex says: "Keep hook and plugin context concise" ([Codex][codex-hooks]). Antigravity says to "inject a message only when its content changes, instead of repeating the same text each turn" ([Antigravity][ag-hooks]). The evidence for repeating is one study that tied instruction drift to "attention decay over long exchanges" and found that repeating the system prompt reduced it. It repeated the whole prompt, on chat models of 2023, and it measured a price: "an inverse relationship between performance and instruction stability" ([Li et al.][drift]).
+
+So a block's name enters a hook prompt only after its instruction was missed while it sat in the instruction file. The one exception is `<corrections/>`. A missed signal starts no fork, so nothing in the loop can see that miss.
+
+### The client's memory is an input, not a rival
+
+| Question | The client's memory | The library |
+| --- | --- | --- |
+| Who writes it | The agent, for itself, as it works | I, by merging a pull request |
+| What it is | "a helpful recall layer, not as the only source for rules that must always apply" ([Codex][codex-memories]) | The rules that must always apply, and the skills |
+| Who reads it | The client that wrote it | All three clients, on every machine |
+| How it changes | Freely | One reviewed change at a time |
+
+The two are not kept exclusive. The fork reads the client's memory for two things: whether I gave this correction in an earlier session, and how I worded it. A note there is evidence and not yet a lesson. No program writes or deletes a note.
+
+### The clients' own tools are advisers
+
+Each client brings tools for this work, such as an authoring skill or a report on skills that never load. The skill may load one or recommend one to me, and `references/native-tools.md` lists them. No program here calls one and no check waits for one's verdict, so a tool that changes or disappears breaks nothing.
+
+## How each client takes part
+
+The loop builds on four things that each client documents: a path for the instruction file, a skills folder, hooks, and a way to fork. Hooks and forks are optional by design. Without a hook nothing is repeated, and without a fork the agent tells me that the skill is due.
+
+| | Claude Code | Codex | Antigravity |
+| --- | --- | --- | --- |
+| Instruction file | `~/.claude/CLAUDE.md` | `~/.codex/AGENTS.md` | `~/.gemini/config/AGENTS.md` |
+| Skills folder | `~/.claude/skills` | `~/.agents/skills` | `~/.agents/skills` |
+| Start-of-turn hook | `UserPromptSubmit`, from the plugin | `UserPromptSubmit`, trusted once with `/hooks` | `PreInvocation`, which runs before every model call. The script answers the first call of a turn |
+| Fork | The agent starts one | The agent spawns an agent with the conversation's history | The agent cannot. A subagent starts "with a clean slate" ([Antigravity][ag-subagents]), so I fork the conversation and ask for the skill there |
+| The skill by name | Its name | Its name | A sentence. A typed `/learn` starts a command of Antigravity's own |
+| Session id for the pull request | `CLAUDE_CODE_SESSION_ID` | `CODEX_SESSION_ID` | `ANTIGRAVITY_CONVERSATION_ID` |
+
+## How the library stays in good form
+
+Corrections push guidance in and up. Three things measure a change: whether I make that correction again, the standard's trigger test for a skill's name and description ([Agent Skills][skills-desc]), and my reading of longer guidance. A new skill is added only when no skill fits, because selection suffers from "semantic confusability among similar skills, rather than library size alone" ([Li][li]).
+
+Nothing here runs by itself. I call the skill by name to review the library, for example when a new model generation arrives, and each lesson that moves or leaves gets its own pull request. A stored case, my request with my correction as the pass mark, can later show that a model no longer needs a lesson. None exists yet.
+
+## What can be taken out
+
+Each part exists for a weakness of today's models, so each can be taken out without the others.
+
+| To take out | Do this | What remains |
+| --- | --- | --- |
+| The reminder | Switch off the hook entries, as the README's table says, or empty the prompt file | Everything else. The instruction file is still loaded in every session |
+| One block's name at the hook | A pull request that removes the name from the prompt file | The block, in the instruction file |
+| The unattended start | A pull request that removes the `<corrections>` block and its name in the prompt file | The skill, when I call it by name |
+| One lesson | A pull request that moves it down one place, or removes it | The rest of its skill |
+
+## Limits
+
+- A correction that I give once per session and do not mark as standing is connected only by the client's memory. On a client without memory, such a correction reaches the library only when I call the skill by name.
+- The start rests on the agent noticing a signal. When it does not, I call the skill by name.
+- A lesson of judgment can sit in the instruction file, be named at a hook, and still be missed. Claude Code says of its own instruction file: "there's no guarantee of strict compliance, especially for vague or conflicting instructions" ([Claude Code][cc-memory]). The loop then ends in a remark that the matter needs longer guidance, written with me.
+
+## What has never run
+
+- No client has loaded the library or a hook from this repository.
+- The fork step has not run on any client. On Codex, whether a spawned agent's request for approval reaches me depends on its settings.
+- The Claude Code plugin passes `claude plugin validate`, and that is all. The hook entries for Codex and Antigravity follow each client's documentation and one check by that client's own model.
+- The programs have tests, each in a throwaway home folder. The tests do not start a client.
+- No stored case exists, and no lesson has been proposed yet.
+
+## The name
+
+The feature is named after the skill, `learn`, and after its shape, a cycle that crosses the folders of this repository. Hermes Agent, which saves lessons by itself, describes the same idea as "a closed learning loop" ([Hermes][hermes]). This loop is closed by me: each turn of it ends in a merge that only I make.
+
+[hashimoto]: https://mitchellh.com/writing/my-ai-adoption-journey
+[skills-bp]: https://agentskills.io/skill-creation/best-practices
+[skills-desc]: https://agentskills.io/skill-creation/optimizing-descriptions
+[skill-creator]: https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md
+[owasp]: https://genai.owasp.org/agentic-applications-2026/asi06-memory-context-poisoning/
+[coala]: https://arxiv.org/abs/2309.02427
+[ace]: https://arxiv.org/abs/2510.04618
+[li]: https://arxiv.org/abs/2601.04748
+[drift]: https://arxiv.org/abs/2402.10962
+[cc-memory]: https://code.claude.com/docs/en/memory
+[cc-features]: https://code.claude.com/docs/en/features-overview
+[cc-hooks]: https://code.claude.com/docs/en/hooks
+[cc-subagents]: https://code.claude.com/docs/en/sub-agents
+[codex-hooks]: https://learn.chatgpt.com/docs/hooks
+[codex-memories]: https://learn.chatgpt.com/docs/customization/memories
+[ag-learn]: https://antigravity.google/docs/commands/learn
+[ag-prompting]: https://antigravity.google/docs/learn/prompting
+[ag-hooks]: https://antigravity.google/docs/hooks
+[ag-subagents]: https://antigravity.google/docs/subagents
+[hermes]: https://github.com/NousResearch/hermes-agent
+[hermes-review]: https://github.com/NousResearch/hermes-agent/blob/main/agent/background_review.py
+[hermes-memory]: https://hermesagent.com/docs/user-guide/features/memory

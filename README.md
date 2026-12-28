@@ -1,21 +1,27 @@
 # agent-harness
 
-My guidance for coding agents, and the small programs that deliver it to Claude Code, Codex and Antigravity. The guidance is called the library here: one instruction file that every client loads in every session, my skills, and the prompts shown at hooks.
+Everything I add on top of the coding agents I use, in one repository. Claude Code, Codex and Antigravity each bring a harness of their own. This is my layer over all three, and it grows one feature at a time.
 
-A change to the library enters only as a pull request that I merge. An agent proposes one with the `learn` skill, after I repeat a correction or say that one holds from now on.
+## What is in it today
+
+| Feature | What it does | Where it lives |
+| --- | --- | --- |
+| The instruction file | The one text that every client loads in every session | `library/AGENTS.md` |
+| The skill library | My own skills that belong on every machine. It starts with three: `grpcurl`, `model-routing` and `storage-cleanup` | `library/skills/` |
+| The learning loop | A correction I repeat becomes one small change to the library, proposed by an agent as a pull request that I merge | The `learn` skill, one block of the instruction file, the reminder and one rule of `bin/check`. Its design is in [docs/learning-loop.md](docs/learning-loop.md) |
+
+Still in my dotfiles for now: agent settings, packages and third-party skills. A skill that belongs to one machine only stays on that machine. Notes that a client writes for itself stay with that client.
 
 ## Layout
 
+The folders divide by kind of thing, not by feature, so that the whole setup can be read at once. A feature that spans folders gets a design document under `docs/`.
+
 | Path | What it is |
 | --- | --- |
-| `instructions.md` | The instruction file. Each client's own path is a link to it |
-| `skills/` | One folder per skill. `skills/learn` is the skill that proposes changes |
-| `hook-prompts/` | My text for each hook. `on-turn-start.md` is shown at the start of a turn, on all three clients |
-| `evals/` | Stored cases, added when a lesson first needs one. Absent until then |
-| `bin/install` | Links this checkout into the clients on a machine |
-| `bin/sync` | Brings the checkout to the merged state, checks it and installs it |
-| `bin/check` | Refuses a tree that would not load, and a proposal that touches a program |
-| `reminder/` | The script that shows a hook prompt, with its registration for Claude Code |
+| `bin/` | The three programs. `install` links this checkout into the clients on a machine. `sync` brings the checkout to the merged state, checks it and installs it. `check` refuses a tree that would not load, and a proposal that touches anything outside the library |
+| `hooks/` | The programs that a client runs at a hook. `remind` shows a hook prompt. The folder is also the plugin that Claude Code loads |
+| `library/` | Everything an agent reads: `AGENTS.md`, one folder per skill under `skills/`, and my text for each hook under `hook-prompts/`. Stored cases go under `evals/` when a lesson first needs one |
+| `docs/` | One design document per feature |
 | `tests/` | Tests of the programs, each in a throwaway home folder |
 
 ## Set up a machine
@@ -28,11 +34,11 @@ git clone https://github.com/mynghn/agent-harness ~/.local/share/agent-harness
 
 `bin/install` makes these, for each client whose settings folder exists:
 
-- `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.gemini/config/AGENTS.md`, each a link to `instructions.md`.
+- `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.gemini/config/AGENTS.md`, each a link to `library/AGENTS.md`.
 - One link per skill in `~/.agents/skills` and in `~/.claude/skills`.
-- `~/.claude/skills/instruction-reminder`, a link to `reminder/`, which Claude Code loads as a plugin.
+- `~/.claude/skills/agent-harness`, a link to `hooks/`, which Claude Code loads as a plugin.
 - One `UserPromptSubmit` entry in `~/.codex/hooks.json`. Codex skips it until it is trusted once with `/hooks`.
-- One entry named `instruction-reminder` in `~/.gemini/config/hooks.json`, for Antigravity.
+- One entry named `agent-harness` in `~/.gemini/config/hooks.json`, for Antigravity.
 
 It replaces nothing that it did not link. When a name is already taken it says which, and changes nothing. The one exception is a link to `~/.config/AGENTS.md`, the instruction file's former home, which it takes over.
 
@@ -55,31 +61,27 @@ Until now my dotfiles wrote the instruction file and deployed my own skills. On 
 
 It fetches, runs the fetched `bin/check` on the fetched commit, fast-forwards, and runs `bin/install`. It stops when the checkout has changes of its own, because the checkout only ever holds merged commits. It also removes the worktree and branch of each proposal that was merged. Start a new session afterwards to be sure a client has the change.
 
-## Proposals
+## Proposals and naming
 
-On Claude Code and Codex the skill starts by its name. Antigravity keeps `/learn` for a command of its own, so there I ask for the learn skill in a sentence.
+On Claude Code and Codex the `learn` skill starts by its name. Antigravity keeps `/learn` for a command of its own, so there I ask for the learn skill in a sentence.
 
-The `learn` skill works in a worktree under `~/.cache/agent-harness`, on a branch whose name starts with `ai/`. `bin/check` refuses such a branch when it changes anything but `instructions.md`, `skills/`, `hook-prompts/` and `evals/`. The programs change in my own sessions, on a `feat/`, `fix/` or `chore/` branch.
+The skill works in a worktree under `~/.cache/agent-harness`, on a branch whose name starts with `ai/`. `bin/check` refuses such a branch when it changes anything outside `library/`. Everything else changes in my own sessions, on a `feat/`, `fix/` or `chore/` branch.
 
 Branch names follow the Conventional Branch specification. Commit messages and pull request titles follow Conventional Commits. I merge a pull request by squash or by rebase, never with a merge commit, so that `main` holds only such messages. The repository's settings refuse a merge commit.
 
-## The reminder
+## The hooks
 
-At the start of each turn the reminder shows `hook-prompts/on-turn-start.md` to the agent, on all three clients. Claude Code and Codex run it when a prompt is sent. Antigravity runs it before every model call, and the script answers only the first call of a turn. A block name inside a sentence, such as `<writing/>`, is shown as written. A line that holds only a name is replaced by that block of `instructions.md`.
+One hook program exists today, the reminder. At the start of each turn it shows `library/hook-prompts/on-turn-start.md` to the agent, on all three clients. Claude Code and Codex run it when a prompt is sent. Antigravity runs it before every model call, and the script answers only the first call of a turn. A block name inside a sentence, such as `<writing/>`, is shown as written. A line that holds only a name is replaced by that block of `library/AGENTS.md`.
 
-| To switch it off | How |
+| To switch off | How |
 | --- | --- |
-| For one run | Start the client with `INSTRUCTION_REMINDER=off`. An interactive `agy` passes it on only with `--no-server`, because its hooks run in a shared server |
-| On Claude Code | `claude plugin disable instruction-reminder@skills-dir` |
-| On Codex | `/hooks` |
-| On Antigravity | `"enabled": false` in the entry named `instruction-reminder`, which `bin/install` then keeps |
+| The reminder, for one run | Start the client with `INSTRUCTION_REMINDER=off`. An interactive `agy` passes it on only with `--no-server`, because its hooks run in a shared server |
+| Every hook of this repository, on Claude Code | `claude plugin disable agent-harness@skills-dir` |
+| One hook entry, on Codex | `/hooks` |
+| Every hook of this repository, on Antigravity | `"enabled": false` in the entry named `agent-harness`, which `bin/install` then keeps |
 
 ## Tests
 
 ```sh
 python3 tests/test_harness.py
 ```
-
-## What this repository leaves alone
-
-Agent settings, packages and third-party skills stay with my dotfiles. A skill that belongs to one machine only stays on that machine. Notes that a client writes for itself stay with that client.
