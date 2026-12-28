@@ -159,13 +159,13 @@ Each part exists for a weakness of today's models, so each can be taken out with
 
 - No client has loaded the library or a hook from this repository.
 - The fork step has not run on any client. On Codex, whether a spawned agent's request for approval reaches me depends on its settings.
-- The Claude Code plugin passes `claude plugin validate`, and that is all. The hook entries for Codex and Antigravity follow each client's documentation and one check by that client's own model.
+- The Claude Code plugin passes `claude plugin validate`, which warns only that the manifest has no version and no author. That is all the testing it has had. The hook entries for Codex and Antigravity follow each client's documentation and one check by that client's own model.
 - The programs have tests, each in a throwaway home folder. The tests do not start a client.
 - No stored case exists, and no lesson has been proposed yet.
 
 ## The name
 
-The feature is named after the skill, `learn`, and after its shape, a cycle that crosses the folders of this repository. Hermes Agent, which saves lessons by itself, describes the same idea as "a closed learning loop" ([Hermes][hermes]). This loop is closed by me: each turn of it ends in a merge that only I make.
+The feature is named after the skill, `learn`, and after its shape, a cycle that crosses the folders of this repository. Hermes Agent, which saves lessons by itself, describes the same idea as a "closed learning loop" ([Hermes][hermes]). This loop is closed by me: each turn of it ends in a merge that only I make.
 
 [hashimoto]: https://mitchellh.com/writing/my-ai-adoption-journey
 [skills-bp]: https://agentskills.io/skill-creation/best-practices
