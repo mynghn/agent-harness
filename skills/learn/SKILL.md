@@ -1,0 +1,112 @@
+---
+name: learn
+description: Turns a correction from the user into one proposed change to their library of guidance, as a pull request they merge. Use when the user repeats a correction, says that one holds from now on, corrects what a lesson or memory note already covers, or asks for this skill by name.
+---
+
+The user corrects an agent so that no agent makes that mistake again. This
+work turns one correction into one small change to their library of guidance,
+which they read and merge. A good result is a lesson the user would have
+written: short, true beyond today's task, and filed where an agent has it in
+context when the situation returns.
+
+## Lessons
+
+- None yet.
+
+## How to do the work
+
+The library is a public repository. Its live checkout is
+`~/.local/share/agent-harness`. It holds the user's instruction
+file, `instructions.md`, their skills and their hook prompts. You propose a
+change, and the user merges it.
+
+Where you run decides how you work. Called by name, work in the user's
+session and discuss. Otherwise this work belongs in a fork of the
+conversation, so that it stays out of the user's task: in the main session,
+start a fork for it and go back to the task. If you are that fork, do this
+work only. Leave the user's task to the main session, the fix included,
+change nothing outside your worktree, and start no other fork. If you have
+no way to fork, tell the user in one line that this skill is due, and stop.
+
+1. Collect the evidence. In a fork it is the conversation above: quote the
+   user's original instruction and each correction in their words. Called by
+   name, read what the user named: an instruction, a repository's memory, all
+   memory, or sessions. Use only what you can point to, a message of the
+   user's or a result, and guess nothing about the user.
+2. Search before you conclude: `instructions.md`, every `SKILL.md`, and the
+   conversation, for which skills loaded and which resources were read. Read
+   the client's memory for this repository for two things: whether the user
+   gave this correction in an earlier session, and how they worded it. A note
+   there is evidence and not yet a lesson. Look at the open pull requests
+   too, so that you do not propose a lesson twice.
+3. First rule out three kinds of correction that make no lesson. One holds
+   for this task only. One is about operating the client you run in, its own
+   tools, flags, hooks or files, and not about the user's work. One says that
+   a tool is broken or a problem unsolved, which can change tomorrow. For
+   these, say which in one line and stop.
+   Then reach one finding. The finding is your answer to one question: why
+   did the agent need this correction, given the guidance it had? No guidance
+   covers the mistake. Or guidance exists but was not in context. Or it was
+   in context and not followed. Or it was followed where it does not apply.
+4. Decide one change with `references/repairs.md`.
+5. Word the lesson: what to do in a situation, and why, in one or two
+   sentences. Word it for any agent that does this work. Do not address it to
+   an agent in one client or on one model, and rely on no equipment that only
+   one client has. A client or a model may be what the work is about. Word an
+   exact condition exactly. Keep a judgment as a principle with its reason,
+   because the user draws that line case by case, and a rule would be applied
+   where it does not fit. Leave the incident out: no dates, ticket numbers or
+   quoted messages, so that the lesson stands without them.
+6. Make the change in a new worktree of the repository under
+   `~/.cache/agent-harness`, made from `origin/main`, on a branch whose name
+   starts with `ai/`. Read each file there again before you change it,
+   because a copy quoted in the conversation can be stale. Leave the live
+   checkout alone, because only a merged commit goes live. Run
+   `~/.local/share/agent-harness/bin/check` on the worktree.
+7. Open a pull request with `references/pull-request.md`. End it with the
+   session line: the client you run in and its id for this session, read
+   as `references/native-tools.md` says. Write the id only, never a path.
+   Return the lesson and the link in at most three lines. If the push or
+   the pull request is refused, return the lesson, the worktree's path and
+   what was refused, and stop.
+
+In a fork you work unattended, so keep to one lesson: one line added, reworded
+or moved. A small change is quick for the user to judge. If the matter needs
+more than a lesson, such as longer guidance or an enforced rule, say so in
+the pull request's remark and in your result, and stop there. If the user
+then takes the matter up with you, you are in a live session from that
+point.
+
+Called by name you are in a live session. Discuss before you draft: ask what
+the user means, propose wording, and let them settle it. Longer guidance is
+written only this way, because its content is with the user and not in the
+conversation. Before you draft longer guidance or a new skill, read
+`references/native-tools.md`. If your catalog has the client's own authoring
+skill, load it and work with it from the start. Keep from it only what the
+Agent Skills standard or another vendor also says, and run nothing billed,
+such as an eval, without the user's yes. Such a pull request is free in
+form, apart from the checks line and the session line.
+
+The client may have a tool of its own that shows the user more than you
+can see, such as a report on skills that never load or on instructions
+that contradict each other. `references/native-tools.md` lists them. When
+one would help with your finding, recommend it in one line: the command,
+what it shows, and whether it is billed. The user runs it, not you. In a
+fork the recommendation goes in the remark and in your result.
+
+Change only `instructions.md` and the folders `skills`, `hook-prompts` and
+`evals`. Leave the programs and the client's memory as they are. Quote only
+the user's own words from a session. The library is public, so leave out
+what is plainly private, such as a secret, a person's name or another
+project's details.
+
+## Resources
+
+- Read `references/repairs.md` when you decide the change.
+- Read `references/pull-request.md` when you open the pull request.
+- Read `references/instruction-file.md` before you change `instructions.md`
+  or a hook prompt.
+- Read `references/native-tools.md` once you have a finding. It lists the
+  client's own tools that you may recommend, and says where the session id
+  is. Read it too before you write longer guidance or a new skill, and
+  when you review the library.

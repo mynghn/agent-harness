@@ -1,0 +1,70 @@
+# Filing and repairs
+
+Read this when you decide the change. One correction gets one change.
+
+## Where a lesson goes
+
+Ask these in order, and stop at the first yes.
+
+| Question | If yes, the lesson goes to |
+| --- | --- |
+| Does it hold in one repository only? | That repository's own instruction file. Open no pull request here. Return the line to the user's session, and it goes in through that repository's own review |
+| Should the agent hold it in every session, whatever the work? | `instructions.md`: a line in the tagged block it belongs to, or a new block |
+| Is it needed while one kind of work is going on? | The skill for that work. A new skill only if none fits, after you have compared it with the skills that look alike |
+| Inside that skill: must the agent read it every time the skill is active? | The `## Lessons` section of `SKILL.md`. If not, a resource, with one line under `## Resources` that says when to read it |
+
+Each lesson has one home. Copy nothing to a second place.
+
+Two more rules decide the skill.
+
+- Guidance that names a technology goes to that technology's skill, so that a general skill does not load it where the technology is absent.
+- A lesson about work that a third-party skill does goes into a skill of the user's own for that work. A third-party skill is one that has no folder under `skills/` here, and its installer overwrites its folder.
+
+## The five places, in one order
+
+The list runs from the place where an agent sees a text least often to the place where it sees it most often. "Up" means toward the end of the list, and "down" toward its start.
+
+1. A resource of a skill. In context when the agent reads it. It costs nothing until then.
+2. The lessons section of a skill. In context when the agent judges that the skill's work is going on. It can be missed.
+3. The instruction file. In context in every session, and paid for in every session.
+4. The instruction file, with the block's name inside a sentence of a hook prompt. The name is shown each time that hook runs.
+5. The same, with the name alone on a line of the hook prompt. The reminder then copies the whole block each time that hook runs.
+
+A lesson starts where the filing questions put it. It moves up one place only after it was missed where it sits, and each move is its own pull request. It moves down one place when it is applied where it does not fit, or when a newer model no longer needs it there.
+
+## The repair for each finding
+
+| Finding | Kind of lesson | Propose |
+| --- | --- | --- |
+| No guidance covers the mistake | Either | One lesson, placed by the filing questions |
+| Guidance exists but was not in context | Either | See the next table |
+| Guidance was in context and not followed | Exact condition | The exact wording. If the correction returns, remark that an enforced rule is due |
+| Guidance was in context and not followed | Judgment | The reason, stated beside the principle. If the correction returns, one place up |
+| Guidance was followed where it does not apply | Exact condition | The corrected condition |
+| Guidance was followed where it does not apply | Judgment | The reason, so that an agent can see where the lesson stops. Then one place down |
+
+An exact condition is one command, one path or one event. A judgment is a line the user draws case by case, such as when to look for a reference first. Never narrow a judgment into a rule because it was followed in the wrong place. That turns "consider this" into "always do this", which is the mistake the correction named.
+
+| Why the guidance was not in context | Propose |
+| --- | --- |
+| Its skill did not load | Check that the client's catalog shows the skill. Codex shows a name and a location without the description by default, so there the name must carry the trigger. Then reword the name and the description, and test them only with the user's yes. If the correction returns, the instruction file |
+| A different skill of the user's was active for this work | Move the lesson to that skill |
+| A third-party skill was active for this work | Nothing moves into that skill. Treat the lesson's own skill as one that did not load |
+| It sits in a resource that the agent did not read | Reword the line that says when to read it, or move the text into the lessons |
+| The live checkout was behind the repository | Nothing in the library. Tell the user to run `bin/sync` |
+
+## When to remark, and stop
+
+A lesson is one or two sentences. Remark that longer guidance or an enforced rule looks due, quote what you saw, and write nothing more, when any of these holds.
+
+- The correction carried a reason or a principle that one or two sentences cannot hold.
+- The new lesson shares a cause with lessons already in that skill.
+- A lesson returned after it was reworded.
+- A lesson needs exceptions to be right.
+- A lesson of judgment sits in the instruction file, is named in a hook prompt, and was still missed. Then a short lesson cannot carry the matter.
+
+An enforced rule is code that a client runs at one exact event. It backs a lesson, which keeps its home. It is written with the user in a live session.
+
+## Retiring a lesson
+
+A lesson leaves when the user judges it unneeded, in a review. The pull request that removes it names the clients its corrections came from. A lesson that was corrected on another client stays until the user judges it unneeded there too.
