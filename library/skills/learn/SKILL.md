@@ -109,6 +109,8 @@ project's details.
 - Read `references/pull-request.md` when you open the pull request.
 - Read `references/instruction-file.md` before you change the instruction
   file or a hook prompt.
+- Read `references/skill-file.md` before you add the first lesson to a
+  skill, and before you write a new skill.
 - Read `references/native-tools.md` once you have a finding. It lists the
   client's own tools that you may recommend, and says where the session id
   is. Read it too before you write longer guidance or a new skill, and
