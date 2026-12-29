@@ -58,8 +58,8 @@ no way to fork, tell the user in one line that this skill is due, and stop.
    where it does not fit. Leave the incident out: no dates, ticket numbers or
    quoted messages, so that the lesson stands without them.
 6. Make the change in a new worktree of the repository under
-   `~/.cache/agent-harness`, made from `origin/main`, on a branch whose name
-   starts with `ai/`. Read each file there again before you change it,
+   `~/.cache/agent-harness`, made from `origin/main`, on a branch named for your
+   client as `references/pull-request.md` says. Read each file there again before you change it,
    because a copy quoted in the conversation can be stale. Leave the live
    checkout alone, because only a merged commit goes live. Run
    `~/.local/share/agent-harness/bin/check` on the worktree.

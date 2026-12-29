@@ -121,7 +121,7 @@ Each client brings tools for this work, such as an authoring skill or a report o
 
 ## Where a proposal is written
 
-The skill works in a worktree of this repository under `~/.cache/agent-harness`, made from `origin/main`, and never in the live checkout, which only ever holds merged commits. Its branch is named `ai/<name>`, the prefix that the Conventional Branch specification gives to a branch an agent made. `bin/sync` removes the worktree and the branch once the pull request is merged.
+The skill works in a worktree of this repository under `~/.cache/agent-harness`, made from `origin/main`, and never in the live checkout, which only ever holds merged commits. Its branch is named for the client that wrote it, with the prefixes of the Conventional Branch specification: `claude/<name>`, `codex/<name>`, and `ai/<name>` on Antigravity, which has no prefix of its own there. `bin/sync` removes the worktree and the branch once the pull request is merged.
 
 ## How each client takes part
 

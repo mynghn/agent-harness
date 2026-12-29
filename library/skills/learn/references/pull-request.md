@@ -4,16 +4,16 @@ Read this when you open the pull request.
 
 ## Steps
 
-Replace `<name>` with two or three lowercase words for the lesson, joined by hyphens. The branch is `ai/<name>`, the prefix that the Conventional Branch specification gives to a branch an agent made.
+Replace `<name>` with two or three lowercase words for the lesson, joined by hyphens. Replace `<client>` with the prefix that the Conventional Branch specification gives your client: `claude` on Claude Code, `codex` on Codex, and `ai` on Antigravity, which has no prefix of its own there.
 
 ```sh
 git -C ~/.local/share/agent-harness fetch origin
-git -C ~/.local/share/agent-harness worktree add ~/.cache/agent-harness/<name> -b ai/<name> origin/main
+git -C ~/.local/share/agent-harness worktree add ~/.cache/agent-harness/<name> -b <client>/<name> origin/main
 # make the one change in ~/.cache/agent-harness/<name>, then:
 ~/.local/share/agent-harness/bin/check ~/.cache/agent-harness/<name>
 cd ~/.cache/agent-harness/<name>
 git add -A && git commit -m "<the title below>"
-git push -u origin ai/<name>
+git push -u origin <client>/<name>
 gh pr create --title "<the title below>" --body-file <a file with the text below>
 ```
 
