@@ -25,7 +25,7 @@ flowchart TD
 | --- | --- | --- |
 | Notice that a correction is repeated, or that I said it holds from now on | The agent in my session | The `<corrections>` block of `library/AGENTS.md` |
 | Start a fork first, then make the fix | The agent in my session | The same block |
-| Find why the correction was needed, and decide one change | The fork | `library/skills/learn/SKILL.md` and `references/repairs.md` |
+| Find why the correction was needed, and decide one change | The fork | `library/skills/learn/SKILL.md` and `references/filing-and-repairs.md` |
 | Check that the library still loads, and open a pull request | The fork | `references/pull-request.md`, and `bin/check` |
 | Settle the wording and merge | I | Nothing. No agent merges |
 | Make it live | `bin/sync` | `bin/sync` and `bin/install` |
@@ -76,7 +76,7 @@ A fork may remark that longer guidance or an enforced rule looks due. It quotes 
 
 ### Four findings, and a repair for each
 
-The repair depends on why the correction was needed. No guidance covered the mistake. Or guidance existed but was not in context. Or it was in context and not followed. Or it was followed where it does not apply. `references/repairs.md` holds the repair for each.
+The repair depends on why the correction was needed. No guidance covered the mistake. Or guidance existed but was not in context. Or it was in context and not followed. Or it was followed where it does not apply. `references/filing-and-repairs.md` holds the repair for each.
 
 ### Five places in one order
 
@@ -117,7 +117,7 @@ The two are not kept exclusive. The fork reads the client's memory for two thing
 
 ### The clients' own tools are advisers
 
-Each client brings tools for this work, such as an authoring skill or a report on skills that never load. The skill may load one or recommend one to me, and `references/native-tools.md` lists them. No program here calls one and no check waits for one's verdict, so a tool that changes or disappears breaks nothing.
+Each client brings tools for this work, such as an authoring skill or a report on skills that never load. The skill may load one or recommend one to me, and `references/clients.md` lists them. No program here calls one and no check waits for one's verdict, so a tool that changes or disappears breaks nothing.
 
 ## Where a proposal is written
 

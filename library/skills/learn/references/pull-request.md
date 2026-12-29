@@ -62,6 +62,6 @@ The scope is the skill's name, or `instructions` for the instruction file, or `h
 ## Rules for the text
 
 - Quote only the user's own words. The repository is public, so leave out what is plainly private, such as a secret, a person's name or another project's details.
-- The session line holds the client's name and the id only, never a path. `native-tools.md` says where each client keeps the id. A client that gives none gets a line with its name alone.
+- The session line holds the client's name and the id only, never a path. `clients.md` says where each client keeps the id. A client that gives none gets a line with its name alone.
 - Leave the `## Remark` part out when you have nothing to remark.
 - A pull request for longer guidance, written with the user in a live session, is free in form. It keeps the checks line and the session line.

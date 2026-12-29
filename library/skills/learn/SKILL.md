@@ -9,6 +9,30 @@ which they read and merge. A good result is a lesson the user would have
 written: short, true beyond today's task, and filed where an agent has it in
 context when the situation returns.
 
+## Terms
+
+- **Lesson**: one or two sentences of corrected instruction, with the reason.
+  It says what to do in a situation, and why.
+- **Longer guidance**: principles, procedure and taste. It is the rest of a
+  skill's instructions and its resources, and it is written only with the
+  user.
+- **Finding**: your answer to one question, why did the agent need this
+  correction, given the guidance it had? There are four: no guidance covers
+  the mistake; guidance exists but was not in context; it was in context and
+  not followed; it was followed where it does not apply.
+- **Place**: where a lesson sits. There are five, from the one an agent sees
+  least often to the one it sees most often: a resource of a skill, a
+  skill's lessons section, the instruction file, the instruction file with
+  its block named in a hook prompt, and the same with the block copied in
+  full.
+- **Instruction file**: `library/AGENTS.md`, the one text that every client
+  loads in every session.
+- **Hook prompt**: the user's text for one hook, which names blocks of the
+  instruction file.
+- **Fork**: a copy of the conversation in an agent of its own.
+- **Client's memory**: notes that a client writes for itself. A note there
+  is evidence and not yet a lesson.
+
 ## How to do the work
 
 The library is the folder `library` of the user's public repository, whose
@@ -40,11 +64,8 @@ no way to fork, tell the user in one line that this skill is due, and stop.
    tools, flags, hooks or files, and not about the user's work. One says that
    a tool is broken or a problem unsolved, which can change tomorrow. For
    these, say which in one line and stop.
-   Then reach one finding. The finding is your answer to one question: why
-   did the agent need this correction, given the guidance it had? No guidance
-   covers the mistake. Or guidance exists but was not in context. Or it was
-   in context and not followed. Or it was followed where it does not apply.
-4. Decide one change with `references/repairs.md`.
+   Then reach one of the four findings.
+4. Decide one change with `references/filing-and-repairs.md`.
 5. Word the lesson: what to do in a situation, and why, in one or two
    sentences. Word it for any agent that does this work. Do not address it to
    an agent in one client or on one model, and rely on no equipment that only
@@ -61,7 +82,7 @@ no way to fork, tell the user in one line that this skill is due, and stop.
    `~/.local/share/agent-harness/bin/check` on the worktree.
 7. Open a pull request with `references/pull-request.md`. End it with the
    session line: the client you run in and its id for this session, read
-   as `references/native-tools.md` says. Write the id only, never a path.
+   as `references/clients.md` says. Write the id only, never a path.
    Return the lesson and the link in at most three lines. If the push or
    the pull request is refused, return the lesson, the worktree's path and
    what was refused, and stop.
@@ -80,7 +101,7 @@ reach: search as step 2 says for guidance that already covers it, then
 discuss and write as for longer guidance. Longer guidance is
 written only this way, because its content is with the user and not in the
 conversation. Before you draft longer guidance or a new skill, read
-`references/native-tools.md`. If your catalog has the client's own authoring
+`references/clients.md`. If your catalog has the client's own authoring
 skill, load it and work with it from the start. Keep from it only what the
 Agent Skills standard or another vendor also says, and run nothing billed,
 such as an eval, without the user's yes. Such a pull request is free in
@@ -88,7 +109,7 @@ form, apart from the checks line and the session line.
 
 The client may have a tool of its own that shows the user more than you
 can see, such as a report on skills that never load or on instructions
-that contradict each other. `references/native-tools.md` lists them. When
+that contradict each other. `references/clients.md` lists them. When
 one would help with your finding, recommend it in one line: the command,
 what it shows, and whether it is billed. The user runs it, not you. In a
 fork the recommendation goes in the remark and in your result.
@@ -101,13 +122,15 @@ project's details.
 
 ## Resources
 
-- Read `references/repairs.md` when you decide the change.
+- Read `references/filing-and-repairs.md` when you decide the change.
 - Read `references/pull-request.md` when you open the pull request.
 - Read `references/instruction-file.md` before you change the instruction
-  file or a hook prompt.
+  file.
+- Read `references/hook-prompts.md` before you change a hook prompt, and
+  before you move a lesson up from the instruction file.
 - Read `references/skill-file.md` before you add the first lesson to a
   skill, and before you write a new skill.
-- Read `references/native-tools.md` once you have a finding. It lists the
+- Read `references/clients.md` once you have a finding. It lists the
   client's own tools that you may recommend, and says where the session id
   is. Read it too before you write longer guidance or a new skill, and
   when you review the library.

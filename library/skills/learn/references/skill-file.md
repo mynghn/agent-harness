@@ -16,7 +16,7 @@ description: <what the skill does, and when to use it, on this one line>
 
 - <One lesson: what to do in a situation, and why.>
 
-## <The longer guidance, under headings of its own>
+## <The longer guidance, free-formed, under headings of its own>
 
 ## Resources
 

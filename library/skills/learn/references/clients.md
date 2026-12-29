@@ -1,8 +1,16 @@
-# The clients' own tools
+# What each client brings
 
 Read this once you have a finding, before you write longer guidance or a new skill, and when you review the library.
 
-Each client brings tools of its own for this work. Use them as advisers. No program of this repository calls one, and a tool that has changed or gone is skipped.
+Each client brings tools, guides and a session id of its own for this work. Use the tools as advisers. No program of this repository calls one, and a tool that has changed or gone is skipped.
+
+## When a line here is stale
+
+Everything in this file is a fact about a client at one moment: a command, a plugin, a variable, a page's address. Clients change with each release. When you find a line that no longer holds, or a tool that is missing here, do not work around it silently.
+
+- Check the fact against that client's own documentation or its own help output, not against memory.
+- In a live session, propose the corrected line as a pull request of its own, apart from the lesson you came for.
+- In a fork, keep to your one lesson, and name the stale line and what you saw in the pull request's remark and in your result.
 
 ## What each client has
 
