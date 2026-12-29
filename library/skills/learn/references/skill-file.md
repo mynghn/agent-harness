@@ -35,8 +35,8 @@ description: <what the skill does, and when to use it, on this one line>
 
 ## A skill that has no lessons section
 
-Add `## Lessons` directly under the opening, above the skill's first heading of its own. If the skill has no opening, put the section first under the header and write no opening for it: an opening is longer guidance, which is written with the user. Change nothing else in the file.
+A skill has a lessons section only once it has a lesson. An empty one would be loaded every time and say nothing. With the first lesson, add `## Lessons` directly under the opening, above the skill's first heading of its own. If the skill has no opening, put the section first under the header and write no opening for it: an opening is longer guidance, which is written with the user. Change nothing else in the file.
 
 ## A new skill
 
-A new skill is longer guidance, so it is written with the user in a live session. Start it with an empty lessons section that says `- None yet.`, so that the first lesson has its place.
+A new skill is longer guidance, so it is written with the user in a live session. It starts without a lessons section.

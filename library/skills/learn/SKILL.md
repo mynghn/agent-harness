@@ -9,10 +9,6 @@ which they read and merge. A good result is a lesson the user would have
 written: short, true beyond today's task, and filed where an agent has it in
 context when the situation returns.
 
-## Lessons
-
-- None yet.
-
 ## How to do the work
 
 The library is the folder `library` of the user's public repository, whose
