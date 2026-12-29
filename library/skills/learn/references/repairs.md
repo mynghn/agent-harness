@@ -10,7 +10,7 @@ Ask these in order, and stop at the first yes.
 | --- | --- |
 | Does it hold in one repository only? | That repository's own instruction file. Open no pull request here. Return the line to the user's session, and it goes in through that repository's own review |
 | Should the agent hold it in every session, whatever the work? | The instruction file, `library/AGENTS.md`: a line in the tagged block it belongs to, or a new block |
-| Is it needed while one kind of work is going on? | The skill for that work. A new skill only if none fits, after you have compared it with the skills that look alike |
+| Is it needed while one kind of work is going on? | The skill for that work. A new skill only if none fits, after you have compared it with the skills that look alike. `skill-file.md` says what such a skill holds |
 | Inside that skill: must the agent read it every time the skill is active? | The `## Lessons` section of `SKILL.md`, which `skill-file.md` places. If not, a resource, with one line under `## Resources` that says when to read it |
 
 Each lesson has one home. Copy nothing to a second place.

@@ -39,4 +39,7 @@ A skill has a lessons section only once it has a lesson. An empty one would be l
 
 ## A new skill
 
-A new skill is longer guidance, so it is written with the user in a live session. It starts without a lessons section.
+A new skill comes about in two ways.
+
+- **From a lesson that has no home.** The filing questions send a lesson to the skill for its kind of work, and sometimes no skill fits. Then the new skill is the smallest one that can hold the lesson: the header and a `## Lessons` section with that one lesson. Write no opening and no other section, because those are longer guidance. The name and the description are the part to take care over, since they decide when an agent loads the skill. Say in the pull request which skills you compared it with, and why none fits. A fork may do this unattended, because the change is still one lesson.
+- **From an idea of the user's.** That is longer guidance, so it is written with the user in a live session. It has a lessons section only once it has a lesson.
