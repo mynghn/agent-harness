@@ -18,7 +18,7 @@ The folders divide by kind of thing, not by feature, so that the whole setup can
 
 | Path | What it is |
 | --- | --- |
-| `bin/` | The three programs. `install` links this checkout into the clients on a machine. `sync` brings the checkout to the merged state, checks it and installs it. `check` refuses a library that a client would not load. Each has a design document beside it, such as `install.design.md` |
+| `bin/` | The three programs. `install` links this checkout into the clients on a machine. `sync` brings the checkout to the merged state, checks it and installs it. `check` refuses a library that a client would not load. [bin/README.md](bin/README.md) says exactly what each one does |
 | `hooks/` | The programs that a client runs at a hook, described in [hooks/README.md](hooks/README.md). The folder is also the plugin that Claude Code loads |
 | `library/` | Everything an agent reads: `AGENTS.md`, one folder per skill under `skills/`, and my text for each hook under `hook-prompts/` |
 | `evals/` | Stored cases that test how an agent behaves with a feature. Absent until a feature first needs one |
