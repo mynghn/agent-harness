@@ -22,7 +22,7 @@ The folders divide by kind of thing, not by feature, so that the whole setup can
 | `hooks/` | The programs that a client runs at a hook, described in [hooks/README.md](hooks/README.md). The folder is also the plugin that Claude Code loads |
 | `library/` | Everything an agent reads: `AGENTS.md`, one folder per skill under `skills/`, and my text for each hook under `hook-prompts/` |
 | `evals/` | Stored cases that test how an agent behaves with a feature. Absent until a feature first needs one |
-| `docs/` | [INSTALLATION.md](docs/INSTALLATION.md), one specification per program under `bin/`, and one design document per feature under `features/` |
+| `docs/` | [INSTALLATION.md](docs/INSTALLATION.md), and one design document per program under `bin/` and per feature under `features/` |
 | `tests/` | Tests of the programs, each in a throwaway home folder |
 
 ## Set up a machine
