@@ -215,19 +215,6 @@ class Check(Harness):
         os.remove(os.path.join(tree, "library/AGENTS.md"))
         self.assertIn("library/AGENTS.md is missing", self.problems(tree))
 
-    def test_a_proposal_changes_the_library_only(self):
-        self.with_origin()
-        self.git("checkout", "-q", "-b", "ai/one-lesson")
-        self.write("library/skills/learn/SKILL.md", self.read("library/skills/learn/SKILL.md") + "\n")
-        self.write("library/evals/case.json", "{}\n")
-        self.assertEqual(self.problems(), "")  # uncommitted changes to the library pass
-        self.write("bin/check", self.read("bin/check") + "\n")
-        self.assertIn("is a proposal and changes bin/check", self.problems())
-        self.commit("still a proposal")
-        self.assertIn("is a proposal and changes bin/check", self.problems())
-        self.write("notes.md", "x\n")
-        self.assertIn("is a proposal and changes notes.md", self.problems())
-
     def test_another_branch_may_change_a_program(self):
         self.with_origin()
         self.git("checkout", "-q", "-b", "fix-install")

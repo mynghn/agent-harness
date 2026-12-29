@@ -17,7 +17,7 @@ git push -u origin ai/<name>
 gh pr create --title "<the title below>" --body-file <a file with the text below>
 ```
 
-The check refuses an `ai/` branch that changes anything outside `library/`. Do not open a pull request that fails the check. Never merge, and never edit `~/.local/share/agent-harness` itself.
+Change only what is under `library/`, and `evals/` for a stored case. The user sees every path you touched in the pull request. Do not open a pull request that fails the check. Never merge, and never edit `~/.local/share/agent-harness` itself.
 
 ## The text, for one lesson
 

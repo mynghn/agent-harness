@@ -97,8 +97,8 @@ one would help with your finding, recommend it in one line: the command,
 what it shows, and whether it is billed. The user runs it, not you. In a
 fork the recommendation goes in the remark and in your result.
 
-Change only what is under `library/`. Leave the programs and the client's
-memory as they are. Quote only
+Change only what is under `library/`, and `evals/` for a stored case. Leave
+the programs and the client's memory as they are. Quote only
 the user's own words from a session. The library is public, so leave out
 what is plainly private, such as a secret, a person's name or another
 project's details.

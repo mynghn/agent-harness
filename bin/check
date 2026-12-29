@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a tree of this repository before it goes live or is proposed.
+"""Check that the library in a tree of this repository would load, before it goes live or is proposed.
 
 Usage: bin/check [tree]
 
@@ -11,13 +11,11 @@ import importlib.util
 import json
 import os
 import re
-import subprocess
 import sys
 
 sys.dont_write_bytecode = True  # loading the reminder below must leave no cache folder behind
 REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))  # the checkout that holds this script
-LIBRARY = "library"  # the folder of everything an agent reads, and the only one a proposal may change
-PROPOSAL = "ai/"  # the branch prefix of a proposal from the learn skill, by the Conventional Branch specification
+LIBRARY = "library"  # the folder of everything an agent reads
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")  # a skill name, by the Agent Skills specification
 BLOCK_NAME = re.compile(r"<([a-z][a-z0-9_-]*)/>")  # a block named in a hook prompt
 
@@ -100,31 +98,6 @@ def check_hook_prompts(tree, problems):
                 problems.append(f"{LIBRARY}/hook-prompts/{entry} names <{tag}/>, and {LIBRARY}/AGENTS.md has no such block")
 
 
-def git(tree, *arguments):
-    """The output of one git command in the tree, or None when it fails."""
-    try:
-        done = subprocess.run(["git", "-C", tree, *arguments], capture_output=True, text=True)
-    except OSError:
-        return None
-    return done.stdout.strip() if done.returncode == 0 else None
-
-
-def check_proposal(tree, problems):
-    """A proposal from the learn skill changes the library and never a program."""
-    branch = git(tree, "rev-parse", "--abbrev-ref", "HEAD")
-    if not branch or not branch.startswith(PROPOSAL):
-        return
-    base = git(tree, "merge-base", "origin/main", "HEAD")
-    if base is None:
-        problems.append(f"branch {branch} is a proposal, and it has no common commit with origin/main")
-        return
-    changed = (git(tree, "diff", "--name-only", base) or "").splitlines()
-    changed += (git(tree, "ls-files", "--others", "--exclude-standard") or "").splitlines()
-    for path in sorted(set(changed)):
-        if not path.startswith(LIBRARY + "/"):
-            problems.append(f"branch {branch} is a proposal and changes {path}. A proposal changes only what is under {LIBRARY}/")
-
-
 def check(tree):
     problems = []
     library = os.path.join(tree, LIBRARY)
@@ -137,7 +110,6 @@ def check(tree):
                 check_skill(tree, name, problems)
     if os.path.isdir(os.path.join(library, "hook-prompts")):
         check_hook_prompts(tree, problems)
-    check_proposal(tree, problems)
     return problems
 
 

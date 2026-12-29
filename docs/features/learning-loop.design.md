@@ -26,7 +26,7 @@ flowchart TD
 | Notice that a correction is repeated, or that I said it holds from now on | The agent in my session | The `<corrections>` block of `library/AGENTS.md` |
 | Start a fork first, then make the fix | The agent in my session | The same block |
 | Find why the correction was needed, and decide one change | The fork | `library/skills/learn/SKILL.md` and `references/repairs.md` |
-| Check the change and open a pull request | The fork | `references/pull-request.md`, and `bin/check` |
+| Check that the library still loads, and open a pull request | The fork | `references/pull-request.md`, and `bin/check` |
 | Settle the wording and merge | I | Nothing. No agent merges |
 | Make it live | `bin/sync` | `bin/sync` and `bin/install` |
 | Keep a missed block in view | The reminder | `hooks/remind` and `library/hook-prompts/` |
@@ -38,7 +38,7 @@ I can also start the skill by name, on an instruction, on a client's memory note
 | Term | Meaning |
 | --- | --- |
 | Client | The program an agent runs in: Claude Code, Codex or Antigravity |
-| Library | The folder `library`: the instruction file, the skills, the hook prompts and, later, stored cases |
+| Library | The folder `library`: the instruction file, the skills and the hook prompts |
 | Instruction file | `library/AGENTS.md`, the one text that every client loads in every session |
 | Lesson | One or two sentences of corrected instruction, with the reason |
 | Longer guidance | Principles, procedure and taste: the rest of a skill's instructions, and its resources |
@@ -54,7 +54,7 @@ I can also start the skill by name, on an instruction, on a client's memory note
 
 An agent proposes and never merges. OWASP's advice for agent memory is the reason: "Prevent automatic re-ingestion of an agent's own generated outputs into trusted memory" ([OWASP][owasp]). A reference model for language agents says why this store needs more care than notes do: writing to an agent's procedures "is significantly riskier than writing to episodic or semantic memory, as it can easily introduce bugs or allow an agent to subvert its designers' intentions" ([CoALA][coala]). Antigravity's own `/learn` command keeps the same order: "the agent never edits configuration files immediately" ([Antigravity][ag-learn]).
 
-An agent's proposal changes the library only. `bin/check` refuses a proposal branch that touches anything outside `library/`, so agents propose text and never programs.
+An agent's proposal changes the library only, and never a program. The skill says so, and the pull request shows me every path it touched. No program enforces it, because the merge is the gate.
 
 ### Two signals start it, and nothing else does
 
@@ -119,6 +119,10 @@ The two are not kept exclusive. The fork reads the client's memory for two thing
 
 Each client brings tools for this work, such as an authoring skill or a report on skills that never load. The skill may load one or recommend one to me, and `references/native-tools.md` lists them. No program here calls one and no check waits for one's verdict, so a tool that changes or disappears breaks nothing.
 
+## Where a proposal is written
+
+The skill works in a worktree of this repository under `~/.cache/agent-harness`, made from `origin/main`, and never in the live checkout, which only ever holds merged commits. Its branch is named `ai/<name>`, the prefix that the Conventional Branch specification gives to a branch an agent made. `bin/sync` removes the worktree and the branch once the pull request is merged.
+
 ## How each client takes part
 
 The loop builds on four things that each client documents: a path for the instruction file, a skills folder, hooks, and a way to fork. Hooks and forks are optional by design. Without a hook nothing is repeated, and without a fork the agent tells me that the skill is due.
@@ -129,14 +133,14 @@ The loop builds on four things that each client documents: a path for the instru
 | Skills folder | `~/.claude/skills` | `~/.agents/skills` | `~/.agents/skills` |
 | Start-of-turn hook | `UserPromptSubmit`, from the plugin | `UserPromptSubmit`, trusted once with `/hooks` | `PreInvocation`, which runs before every model call. The script answers the first call of a turn |
 | Fork | The agent starts one | The agent spawns an agent with the conversation's history | The agent cannot. A subagent starts "with a clean slate" ([Antigravity][ag-subagents]), so I fork the conversation and ask for the skill there |
-| The skill by name | Its name | Its name | A sentence. A typed `/learn` starts a command of Antigravity's own |
+| The skill by name | Its name | Its name | A sentence, because a typed `/learn` starts a command of Antigravity's own |
 | Session id for the pull request | `CLAUDE_CODE_SESSION_ID` | `CODEX_SESSION_ID` | `ANTIGRAVITY_CONVERSATION_ID` |
 
 ## How the library stays in good form
 
 Corrections push guidance in and up. Three things measure a change: whether I make that correction again, the standard's trigger test for a skill's name and description ([Agent Skills][skills-desc]), and my reading of longer guidance. A new skill is added only when no skill fits, because selection suffers from "semantic confusability among similar skills, rather than library size alone" ([Li][li]).
 
-Nothing here runs by itself. I call the skill by name to review the library, for example when a new model generation arrives, and each lesson that moves or leaves gets its own pull request. A stored case, my request with my correction as the pass mark, can later show that a model no longer needs a lesson. None exists yet.
+Nothing here runs by itself. I call the skill by name to review the library, for example when a new model generation arrives, and each lesson that moves or leaves gets its own pull request. A stored case, my request with my correction as the pass mark, can later show that a model no longer needs a lesson. Stored cases go under `evals/` at the repository's root, which any feature can use. None exists yet.
 
 ## What can be taken out
 
@@ -144,7 +148,7 @@ Each part exists for a weakness of today's models, so each can be taken out with
 
 | To take out | Do this | What remains |
 | --- | --- | --- |
-| The reminder | Switch off the hook entries, as the README's table says, or empty the prompt file | Everything else. The instruction file is still loaded in every session |
+| The reminder | Switch off the hook entries, as `hooks/README.md` says, or empty the prompt file | Everything else. The instruction file is still loaded in every session |
 | One block's name at the hook | A pull request that removes the name from the prompt file | The block, in the instruction file |
 | The unattended start | A pull request that removes the `<corrections>` block and its name in the prompt file | The skill, when I call it by name |
 | One lesson | A pull request that moves it down one place, or removes it | The rest of its skill |
