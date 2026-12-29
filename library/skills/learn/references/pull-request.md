@@ -4,7 +4,7 @@ Read this when you open the pull request.
 
 ## Steps
 
-Replace `<name>` with two or three lowercase words for the lesson, joined by hyphens. Replace `<client>` with the prefix that the Conventional Branch specification gives your client: `claude` on Claude Code, `codex` on Codex, and `ai` on Antigravity, which has no prefix of its own there.
+Replace `<name>` with two or three lowercase words for the lesson, joined by hyphens. Replace `<client>` with your client's prefix: `claude` on Claude Code, `codex` on Codex and `gemini` on Antigravity.
 
 ```sh
 git -C ~/.local/share/agent-harness fetch origin

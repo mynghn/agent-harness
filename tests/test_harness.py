@@ -473,11 +473,11 @@ class Sync(Harness):
     def proposal(self, name, state):
         """A worktree for a proposal, and a stand-in for gh that reports its pull request."""
         worktree = self.path(f".cache/agent-harness/{name}")
-        self.git("worktree", "add", "-q", worktree, "-b", f"ai/{name}", "origin/main")
+        self.git("worktree", "add", "-q", worktree, "-b", f"claude/{name}", "origin/main")
         self.write("library/skills/learn/SKILL.md", self.read("library/skills/learn/SKILL.md") + "\n", worktree)
         self.commit("a lesson", cwd=worktree)
         answer = json.dumps({"state": state, "headRefOid": self.git("rev-parse", "HEAD", cwd=worktree)})
-        self.write("bin/gh", f"#!/bin/sh\n[ \"$3\" = ai/{name} ] && echo '{answer}' || exit 1\n", self.tmp)
+        self.write("bin/gh", f"#!/bin/sh\n[ \"$3\" = claude/{name} ] && echo '{answer}' || exit 1\n", self.tmp)
         os.chmod(os.path.join(self.tmp, "bin", "gh"), 0o755)
         return worktree
 
@@ -486,7 +486,7 @@ class Sync(Harness):
         done = self.sync()
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertFalse(os.path.exists(worktree))
-        self.assertEqual(self.git("branch", "--list", "ai/merged-one"), "")
+        self.assertEqual(self.git("branch", "--list", "claude/merged-one"), "")
 
     def test_an_open_proposal_stays(self):
         worktree = self.proposal("open-one", "OPEN")
