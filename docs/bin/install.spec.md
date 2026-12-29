@@ -27,9 +27,9 @@ Hook commands are written with `~` for the home folder.
 ## Rules
 
 - A name is taken when it holds a file, a folder, or a link that does not point into this checkout.
-- A link that already points to its target is left alone. A second run changes nothing and prints nothing.
+- A link that already points to its target is left alone, so a second run changes nothing.
 - A link of its own whose skill is gone from the library is removed.
-- In a hook file, every other entry and key stays as it is, and so does the file's final newline or the lack of one. A file that is not the JSON the client documents counts as taken.
+- In a hook file, every other entry and key keeps its value, and the file keeps its final newline or the lack of one. A file that is changed is written back with two-space indentation. A file that is not the JSON the client documents counts as taken.
 - An entry that runs the reminder from a checkout at another path is replaced, not doubled.
 - `"enabled": false` on the Antigravity entry is kept.
 - It prints a warning when `~/.codex/AGENTS.override.md` is not empty.
