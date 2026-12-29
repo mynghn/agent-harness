@@ -9,6 +9,7 @@ Each client brings tools of its own for this work. Use them as advisers. No prog
 | What the tool gives | Claude Code | Codex | Antigravity |
 | --- | --- | --- | --- |
 | A second reader for longer guidance | The `skill-creator` skill, when its plugin is installed | The bundled `skill-creator` skill | `/agy-customizations`, which loads Antigravity's own guide to rules, skills and hooks |
+| A second reader for the instruction file | The `claude-md-improver` skill and the `/revise-claude-md` command, when the `claude-md-management` plugin is installed. Their criteria are written for one repository's file, with its commands and architecture, so take from them only what fits a file about how the user works. Both offer to edit the file themselves | None found. `/init` only writes a first file for one repository | None found beyond `/agy-customizations` |
 | A check of the instruction text | `/doctor prompt-audit`: instructions written for older models, references to files or commands that do not exist, and files that contradict each other | None found | None found |
 | What the loaded text and unused skills cost | `/doctor`, `/skill-doctor`, which also shows how often each skill is used, and `/context` | `/status`, for context use as a whole | `/context`, and the Customizations panel |
 | Where the user's sessions went wrong | `/insights`, a report on recent sessions. It is billed | None found | None found |
@@ -27,12 +28,23 @@ When to recommend one is your judgment. Two examples: after a finding that a ski
 
 ## An authoring skill
 
-In a live session, before you draft longer guidance or a new skill, load the client's authoring skill if your catalog has one, and work with it from the start. Keep from it only what the Agent Skills standard or another vendor's guide also says. Leave out advice that one vendor gives for its own model.
+In a live session, before you draft longer guidance, a new skill or a larger change to the instruction file, load the client's authoring skill for that kind of text if your catalog has one, and work with it from the start. Keep from it only what the Agent Skills standard or another vendor's guide also says. Leave out advice that one vendor gives for its own model.
 
-The source order for the rules of writing:
+The source order for the rules of writing a skill:
 
 1. The Agent Skills standard: https://agentskills.io/specification and https://agentskills.io/skill-creation/best-practices
-2. A vendor's own guide, only where it agrees with the standard or with another vendor's guide: https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md, https://learn.chatgpt.com/docs/build-skills and https://antigravity.google/docs/skills
+2. A vendor's own guide, only where it agrees with the standard or with another vendor's guide:
+   - Anthropic: https://code.claude.com/docs/en/skills and https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md
+   - OpenAI: https://learn.chatgpt.com/docs/build-skills
+   - Google: https://antigravity.google/docs/skills
+
+The instruction file has no standard that says how to write one. https://agents.md describes the file's format only. So its rules of writing come from the vendors' own guides, and only where two of them agree:
+
+- Anthropic: https://code.claude.com/docs/en/memory
+- OpenAI: https://learn.chatgpt.com/docs/agent-configuration/agents-md
+- Google: https://antigravity.google/docs/rules and https://antigravity.google/docs/learn/prompting
+
+These pages change. Read the page itself before you rely on it, and do not quote one from memory.
 
 In a review of the library, read these again, and propose a change to this skill's own rules where their common ground has moved.
 
