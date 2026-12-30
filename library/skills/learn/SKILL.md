@@ -1,6 +1,6 @@
 ---
 name: learn
-description: Turns a failure mode that the user keeps seeing in agents, or the user's own idea for a new skill or a new standing instruction, into one proposed change to their written augmentations, namely the global instruction file (AGENTS.md) and the skills with their reference files. Use when the user repeats a correction, says that one holds from now on, complains that agents keep making the same kind of mistake ("why do you keep doing this?"), corrects what one of those texts or a memory note already covers, or wants a new skill or other augmentation of their own written.
+description: Turns a failure mode that the user keeps seeing in agents, or the user's own idea for a new skill or a new standing instruction, into one proposed change to their written augmentations. Written augmentations are the texts the user has written for agents to read on top of their built-in behaviour, namely the global instruction file (AGENTS.md) and the skills with their reference files. Use when the user repeats a correction, says that one holds from now on, complains that agents keep making the same kind of mistake ("why do you keep doing this?"), corrects what one of those texts or a memory note already covers, or wants a new skill or other augmentation of their own written.
 ---
 
 Agents keep falling into certain failure modes, and the user sees the same
