@@ -13,6 +13,10 @@ in context when the situation returns.
 
 ## Terms
 
+- **Written augmentations**: everything the user has written for agents to
+  read on top of their built-in behaviour. They are the instruction file,
+  the hook prompts, the lessons, and the rest of each skill with its
+  resources. The library holds all of them.
 - **Lesson**: one or two sentences of corrected instruction, with the reason.
   It says what to do in a situation, and why. A lesson is not a skill. A
   skill is a whole text for one kind of work, which the user designs, and
@@ -25,18 +29,14 @@ in context when the situation returns.
   too alike for an agent to choose between. And a lesson is small enough to
   be drafted from the conversation alone and judged by the user at a
   glance, while a skill needs the user's design.
-- **Written augmentations**: everything the user has written for agents to
-  read on top of their built-in behaviour. They are the instruction file,
-  the hook prompts, the lessons, and the rest of each skill with its
-  resources. The library holds all of them.
+- **Free-form augmentation**: principles, procedure and taste. It is the rest of a
+  skill's instructions and its resources, and it is written only with the
+  user.
 - **Failure mode**: a kind of mistake that agents make again and again. The
   user shows you one in three ways: they repeat a correction, they say that
   a correction holds from now on, or they complain that agents keep doing
   it. A complaint is the earliest of the three, and may not yet say what
   the user wants instead.
-- **Free-form augmentation**: principles, procedure and taste. It is the rest of a
-  skill's instructions and its resources, and it is written only with the
-  user.
 - **Client**: the program an agent runs in: Claude Code, Codex or
   Antigravity.
 - **Instruction file**: `library/AGENTS.md`, the one text that every client
