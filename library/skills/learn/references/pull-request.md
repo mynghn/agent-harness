@@ -7,17 +7,18 @@ Read this when you open the pull request.
 Replace `<name>` with two or three lowercase words for the lesson, joined by hyphens. Replace `<client>` with your client's prefix: `claude` on Claude Code, `codex` on Codex and `gemini` on Antigravity.
 
 ```sh
-git -C ~/.local/share/agent-harness fetch origin
-git -C ~/.local/share/agent-harness worktree add ~/.cache/agent-harness/<name> -b <client>/<name> origin/main
+live="$(git -C ~/.agents/skills/learn rev-parse --show-toplevel)"  # the live checkout, wherever the user cloned it
+git -C "$live" fetch origin
+git -C "$live" worktree add ~/.cache/agent-harness/<name> -b <client>/<name> origin/main
 # make the one change in ~/.cache/agent-harness/<name>, then:
-~/.local/share/agent-harness/bin/check ~/.cache/agent-harness/<name>
+"$live"/bin/check ~/.cache/agent-harness/<name>
 cd ~/.cache/agent-harness/<name>
 git add -A && git commit -m "<the title below>"
 git push -u origin <client>/<name>
 gh pr create --title "<the title below>" --body-file <a file with the text below>
 ```
 
-Change only what is under `library/`, and `evals/` for a stored case. The user sees every path you touched in the pull request. Do not open a pull request that fails the check. Never merge, and never edit `~/.local/share/agent-harness` itself.
+Change only what is under `library/`, and `evals/` for a stored case. The user sees every path you touched in the pull request. Do not open a pull request that fails the check. Never merge, and never edit the live checkout itself. If your shell does not keep `live` between commands, set it again.
 
 ## The text, for one lesson
 

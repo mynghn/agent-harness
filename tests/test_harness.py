@@ -415,6 +415,14 @@ class Install(Harness):
         self.assertIn("main checkout", done.stderr)
         self.assertEqual(self.snapshot(), before)
 
+    def test_a_checkout_elsewhere_is_found_through_the_skill_link(self):
+        elsewhere = self.path("code/harness")
+        self.git("clone", "-q", self.repo, elsewhere)
+        done = self.run_(os.path.join(elsewhere, "bin", "install"), cwd=elsewhere)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(self.git("-C", self.path(".agents/skills/learn"), "rev-parse", "--show-toplevel"), elsewhere)
+        self.assertIn("~/code/harness/hooks/remind codex on-turn-start", self.read(".codex/hooks.json", self.home))
+
 
 class Sync(Harness):
     def setUp(self):

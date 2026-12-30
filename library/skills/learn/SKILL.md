@@ -62,8 +62,10 @@ in context when the situation returns.
 
 ## How to do the work
 
-The library is the folder `library` of the user's public repository, whose
-live checkout is `~/.local/share/agent-harness`. It holds the user's
+The library is the folder `library` of the user's public repository. Its
+live checkout is wherever the user cloned it, and this skill is installed as
+a link into it, so this command prints the checkout's path:
+`git -C ~/.agents/skills/learn rev-parse --show-toplevel`. The library holds the user's
 instruction file, `AGENTS.md`, their skills and their hook prompts. You
 propose a change, and the user merges it.
 
@@ -107,7 +109,7 @@ no way to fork, tell the user in one line that this skill is due, and stop.
    client as `references/pull-request.md` says. Read each file there again before you change it,
    because a copy quoted in the conversation can be stale. Leave the live
    checkout alone, because only a merged commit goes live. Run
-   `~/.local/share/agent-harness/bin/check` on the worktree.
+   the live checkout's `bin/check` on the worktree.
 7. Open a pull request with `references/pull-request.md`. End it with the
    session line: the client you run in and its id for this session, read
    as `references/clients.md` says. Write the id only, never a path.

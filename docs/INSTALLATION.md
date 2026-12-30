@@ -14,7 +14,7 @@ git clone https://github.com/mynghn/agent-harness ~/.local/share/agent-harness
 ~/.local/share/agent-harness/bin/install
 ```
 
-The checkout must be the main one at `~/.local/share/agent-harness`. `bin/install` refuses to run from a worktree or a copy, because the links it makes point into the checkout it runs from. It runs `bin/check` first and changes nothing when the check fails.
+The checkout can be anywhere; `~/.local/share/agent-harness` is the path this document uses. It must be the main checkout: `bin/install` refuses to run from a worktree or a copy, because the links it makes point into the checkout it runs from. It runs `bin/check` first and changes nothing when the check fails.
 
 ## What `bin/install` makes
 
