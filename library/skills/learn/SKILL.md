@@ -20,6 +20,11 @@ in context when the situation returns.
   instruction that a failure mode showed to be missing. It has no name of
   its own, so it sits inside a skill or the instruction file, and an agent
   reads it whenever it reads that text.
+  Lessons are kept beside skills for two reasons. Most failure modes need
+  one sentence, and a new skill for each would fill the catalog with skills
+  too alike for an agent to choose between. And a lesson is small enough to
+  be drafted from the conversation alone and judged by the user at a
+  glance, while a skill needs the user's design.
 - **Written augmentations**: everything the user has written for agents to
   read on top of their built-in behaviour. They are the instruction file,
   the hook prompts, the lessons, and the rest of each skill with its
