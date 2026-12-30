@@ -1,25 +1,34 @@
 ---
 name: learn
-description: Turns a correction from the user, or an idea of theirs for a new skill, into one proposed change to their library of guidance, as a pull request they merge. Use when the user repeats a correction, says that one holds from now on, corrects what a lesson or memory note already covers, wants a new skill or new guidance of their own written, or asks for this skill by name.
+description: Turns a failure mode that the user keeps seeing in agents, or an idea of theirs, into one proposed change to their written augmentation, as a pull request they merge. Written augmentation is everything the user has written for agents to read on top of what a client and a model bring, namely the instruction file, lessons, skills and their references. Use when the user repeats a correction, says that one holds from now on, complains that agents keep making the same kind of mistake ("why do you keep doing this?"), corrects what a lesson or memory note already covers, wants a new skill or other augmentation of their own written, or asks for this skill by name.
 ---
 
-The user corrects an agent so that no agent makes that mistake again. This
-work turns one correction into one small change to their library of guidance,
-which they read and merge. A good result is a lesson the user would have
+Agents keep falling into certain failure modes, and the user sees the same
+one again and again. This work turns one failure mode into one small change
+to the user's written augmentation, which they read and merge. A good result is a lesson the user would have
 written: short, true beyond today's task, and filed where an agent has it in
 context when the situation returns.
 
 ## Terms
 
+- **Written augmentation**: everything the user has written for agents to
+  read on top of what a client and a model bring. It is the instruction
+  file, the hook prompts, the lessons, and the rest of each skill with its
+  resources. The library holds all of it.
+- **Failure mode**: a kind of mistake that agents make again and again. The
+  user shows you one in three ways: they repeat a correction, they say that
+  a correction holds from now on, or they complain that agents keep doing
+  it. A complaint is the earliest of the three, and may not yet say what
+  the user wants instead.
 - **Lesson**: one or two sentences of corrected instruction, with the reason.
   It says what to do in a situation, and why.
 - **Longer guidance**: principles, procedure and taste. It is the rest of a
   skill's instructions and its resources, and it is written only with the
   user.
-- **Finding**: your answer to one question, why did the agent need this
-  correction, given the guidance it had? There are four: no guidance covers
-  the mistake; guidance exists but was not in context; it was in context and
-  not followed; it was followed where it does not apply.
+- **Finding**: your answer to one question, why did the agent fall into
+  this failure mode, given the written augmentation it had? There are four:
+  none covers the mistake; some exists but was not in context; it was in
+  context and not followed; it was followed where it does not apply.
 - **Place**: where a lesson sits. There are five, from the one an agent sees
   least often to the one it sees most often: a resource of a skill, a
   skill's lessons section, the instruction file, the instruction file with
@@ -49,18 +58,19 @@ change nothing outside your worktree, and start no other fork. If you have
 no way to fork, tell the user in one line that this skill is due, and stop.
 
 1. Collect the evidence. In a fork it is the conversation above: quote the
-   user's original instruction and each correction in their words. Called by
+   user's original instruction and each correction or complaint in their
+   words. Called by
    name, read what the user named: an instruction, a repository's memory, all
    memory, or sessions. Use only what you can point to, a message of the
    user's or a result, and guess nothing about the user.
 2. Search before you conclude: the instruction file, every `SKILL.md`, and
    the conversation, for which skills loaded and which resources were read. Read
    the client's memory for this repository for two things: whether the user
-   gave this correction in an earlier session, and how they worded it. A note
+   saw this failure mode in an earlier session, and how they worded it. A note
    there is evidence and not yet a lesson. Look at the open pull requests
    too, so that you do not propose a lesson twice.
-3. First rule out three kinds of correction that make no lesson. One holds
-   for this task only. One is about operating the client you run in, its own
+3. First rule out three kinds of correction or complaint that make no
+   lesson. One holds for this task only. One is about operating the client you run in, its own
    tools, flags, hooks or files, and not about the user's work. One says that
    a tool is broken or a problem unsolved, which can change tomorrow. For
    these, say which in one line and stop.
@@ -90,14 +100,19 @@ no way to fork, tell the user in one line that this skill is due, and stop.
 In a fork you work unattended, so keep to one lesson: one line added, reworded
 or moved. A small change is quick for the user to judge. If the matter needs
 more than a lesson, such as longer guidance or an enforced rule, say so in
-the pull request's remark and in your result, and stop there. If the user
+the pull request's remark and in your result, and stop there. If a
+complaint is all you have, and nothing in the conversation or the client's
+memory shows what the user wants instead, write no lesson and open no pull
+request: return the complaint in the user's words, and say that the wanted
+behaviour is theirs to settle. If the user
 then takes the matter up with you, you are in a live session from that
 point.
 
 Called by name you are in a live session. Discuss before you draft: ask what
 the user means, propose wording, and let them settle it. When the user brings
-an idea of their own with no correction behind it, there is no finding to
-reach: search as step 2 says for guidance that already covers it, then
+an idea of their own with no failure mode behind it, there is no finding to
+reach: search as step 2 says for written augmentation that already covers
+it, then
 discuss and write as for longer guidance. Longer guidance is
 written only this way, because its content is with the user and not in the
 conversation. Before you draft longer guidance or a new skill, read

@@ -59,10 +59,10 @@ symbol indexes.
 </tools>
 
 <corrections>
-When I repeat a correction, say that one holds from now on, or correct what a
-lesson or memory note already covers, first start a fork of this
-conversation. Tell it to follow the learn skill for that correction and to
-leave the fix to you. Then make the fix, and tell me in one line that the
+When I repeat a correction, say that one holds from now on, complain that
+agents keep making the same kind of mistake, or correct what a lesson or
+memory note already covers, first start a fork of this conversation. Tell it
+to follow the learn skill for that failure and to leave the fix to you. Then make the fix, and tell me in one line that the
 fork started. If you have no way to fork, tell me that the learn skill is
 due, and make the fix.
 </corrections>

@@ -26,7 +26,7 @@ The user reads this to judge the proposal quickly, so fill every part and keep e
 ```markdown
 ## Your words
 > <your original instruction>
-> <your correction, each time you gave it>
+> <your correction or complaint, each time you gave it>
 
 ## Finding
 <one of the four findings, and the evidence for it in one sentence>
@@ -53,7 +53,7 @@ The title of the pull request is also the commit's message. It follows the Conve
 
 | The change | Type |
 | --- | --- |
-| A lesson or guidance added | `feat` |
+| A lesson or other written augmentation added | `feat` |
 | A lesson reworded or moved | `fix` |
 | A lesson retired | `chore` |
 

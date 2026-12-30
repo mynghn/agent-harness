@@ -1,6 +1,6 @@
 # The learning loop
 
-When I correct an agent twice, I want no agent to need that correction again, in any client, on any machine. The learning loop is how that happens here: a correction becomes one small change to the library, proposed by an agent as a pull request, and it is live for every client once I merge it.
+Agents keep falling into certain failure modes, and I see the same one again and again: I correct it, I correct it again, or I complain that it keeps happening. I want no agent to fall into it again, in any client, on any machine. The learning loop is how that happens here: one failure mode becomes one small change to my written augmentation, which is everything I have written for agents to read on top of what a client and a model bring. The change is proposed by an agent as a pull request, and it is live for every client once I merge it.
 
 Two sources name the practice. One calls it harness engineering: when an agent makes a mistake, you "engineer a solution such that the agent never makes that mistake again" ([Hashimoto][hashimoto]). The Agent Skills standard gives the step itself: "When an agent makes a mistake you have to correct, add the correction to the gotchas section" ([best practices][skills-bp]). The loop does that step for me, and leaves the decision with me.
 
@@ -10,7 +10,7 @@ This document gives the design and its reasons. The rules an agent follows are i
 
 ```mermaid
 flowchart TD
-    correction["I correct the agent, again or for good"] --> fork["The agent starts a fork of the conversation"]
+    correction["I correct the agent again or for good, or complain that it keeps failing the same way"] --> fork["The agent starts a fork of the conversation"]
     fork --> fix["The agent makes the fix in my session"]
     fork --> finding["The fork follows the learn skill and reaches one finding"]
     finding --> change["One change in a worktree, checked by bin/check"]
@@ -23,9 +23,9 @@ flowchart TD
 
 | Step | Who | Defined in |
 | --- | --- | --- |
-| Notice that a correction is repeated, or that I said it holds from now on | The agent in my session | The `<corrections>` block of `library/AGENTS.md` |
+| Notice that a correction is repeated, that I said it holds from now on, or that I complain about a mistake agents keep making | The agent in my session | The `<corrections>` block of `library/AGENTS.md` |
 | Start a fork first, then make the fix | The agent in my session | The same block |
-| Find why the correction was needed, and decide one change | The fork | `library/skills/learn/SKILL.md` and `references/filing-and-repairs.md` |
+| Find why the agent fell into the failure mode, and decide one change | The fork | `library/skills/learn/SKILL.md` and `references/filing-and-repairs.md` |
 | Check that the library still loads, and open a pull request | The fork | `references/pull-request.md`, and `bin/check` |
 | Settle the wording and merge | I | Nothing. No agent merges |
 | Make it live | `bin/sync` | `bin/sync` and `bin/install` |
@@ -38,11 +38,13 @@ I can also start the skill by name, on an instruction, on a client's memory note
 | Term | Meaning |
 | --- | --- |
 | Client | The program an agent runs in: Claude Code, Codex or Antigravity |
-| Library | The folder `library`: the instruction file, the skills and the hook prompts |
+| Written augmentation | Everything I have written for agents to read on top of what a client and a model bring: the instruction file, the hook prompts, the lessons, and the rest of each skill with its resources |
+| Library | The folder `library`, which holds all of the written augmentation |
+| Failure mode | A kind of mistake that agents make again and again |
 | Instruction file | `library/AGENTS.md`, the one text that every client loads in every session |
 | Lesson | One or two sentences of corrected instruction, with the reason |
 | Longer guidance | Principles, procedure and taste: the rest of a skill's instructions, and its resources |
-| Finding | The skill's answer to one question: why did the agent need this correction, given the guidance it had? |
+| Finding | The skill's answer to one question: why did the agent fall into this failure mode, given the written augmentation it had? |
 | Fork | A copy of the conversation in an agent of its own, where the skill is followed outside my task |
 | Hook prompt | My text for one hook. It names blocks of the instruction file |
 | Reminder | The script that shows a hook prompt when a client runs that hook |
@@ -56,11 +58,13 @@ An agent proposes and never merges. OWASP's advice for agent memory is the reaso
 
 An agent's proposal changes the library only, and never a program. The skill says so, and the pull request shows me every path it touched. No program enforces it, because the merge is the gate.
 
-### Two signals start it, and nothing else does
+### Three signals start it, and nothing else does
 
-The signals are a repeated correction and a correction that I say holds from now on. The agent recognises both by meaning, and no program matches words or counts turns. Both have a precedent. Antigravity's guide lists "You repeat the same correction" as the sign of a "Standing convention stuck in chat" ([Antigravity][ag-prompting]). The review prompt of Hermes Agent says to "never turn a one-off request into a standing preference" "unless the user marked it general ('always', 'from now on', 'remember')" ([Hermes][hermes-review]).
+The signals are a repeated correction, a correction that I say holds from now on, and a complaint that agents keep making the same kind of mistake. The agent recognises them by meaning, and no program matches words or counts turns. The first two have a precedent. Antigravity's guide lists "You repeat the same correction" as the sign of a "Standing convention stuck in chat" ([Antigravity][ag-prompting]). The review prompt of Hermes Agent says to "never turn a one-off request into a standing preference" "unless the user marked it general ('always', 'from now on', 'remember')" ([Hermes][hermes-review]).
 
-Three kinds of correction make no lesson: one that holds for this task only, one about operating a single client, and one that says a tool is broken, which can change tomorrow.
+The complaint has no source behind it. It is my own habit: I often ask an agent why it keeps doing something before I have worked out the correction. A complaint names the failure mode and may not say what I want instead, so a fork that has only the complaint writes no lesson and hands the question back to me.
+
+Three kinds of correction or complaint make no lesson: one that holds for this task only, one about operating a single client, and one that says a tool is broken, which can change tomorrow.
 
 ### The work happens in a fork, started before the fix
 
@@ -76,7 +80,7 @@ A fork may remark that longer guidance or an enforced rule looks due. It quotes 
 
 ### Four findings, and a repair for each
 
-The repair depends on why the correction was needed. No guidance covered the mistake. Or guidance existed but was not in context. Or it was in context and not followed. Or it was followed where it does not apply. `references/filing-and-repairs.md` holds the repair for each.
+The repair depends on why the agent fell into the failure mode. No written augmentation covered the mistake. Or some existed but was not in context. Or it was in context and not followed. Or it was followed where it does not apply. `references/filing-and-repairs.md` holds the repair for each.
 
 ### Five places in one order
 
@@ -138,7 +142,7 @@ The loop builds on four things that each client documents: a path for the instru
 
 ## How the library stays in good form
 
-Corrections push guidance in and up. Three things measure a change: whether I make that correction again, the standard's trigger test for a skill's name and description ([Agent Skills][skills-desc]), and my reading of longer guidance. A new skill is added only when no skill fits, because selection suffers from "semantic confusability among similar skills, rather than library size alone" ([Li][li]).
+Corrections push written augmentation in and up. Three things measure a change: whether I make that correction again, the standard's trigger test for a skill's name and description ([Agent Skills][skills-desc]), and my reading of longer guidance. A new skill is added only when no skill fits, because selection suffers from "semantic confusability among similar skills, rather than library size alone" ([Li][li]).
 
 Nothing here runs by itself. I call the skill by name to review the library, for example when a new model generation arrives, and each lesson that moves or leaves gets its own pull request. A stored case, my request with my correction as the pass mark, can later show that a model no longer needs a lesson. Stored cases go under `evals/` at the repository's root, which any feature can use. None exists yet.
 

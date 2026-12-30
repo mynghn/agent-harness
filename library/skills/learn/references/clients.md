@@ -28,7 +28,7 @@ Everything in this file is a fact about a client at one moment: a command, a plu
 
 Most of these are commands that only the user can type. When one would show the user more about your finding than you can see, recommend it in one line: the command, what it shows, and whether it is billed. The user runs it and brings back the result. In a fork, the recommendation goes in the pull request's remark and in your result.
 
-When to recommend one is your judgment. Two examples: after a finding that a skill's guidance was not in context, `/skill-doctor` shows how often that skill is used. After a finding that guidance in context was not followed, `/doctor prompt-audit` looks for files that contradict each other.
+When to recommend one is your judgment. Two examples: after a finding that a skill's text was not in context, `/skill-doctor` shows how often that skill is used. After a finding that written augmentation in context was not followed, `/doctor prompt-audit` looks for files that contradict each other.
 
 - A tool reports and never writes into the library. If one offers to apply a fix, the user declines it, and what it reported becomes a pull request.
 - Run nothing billed without the user's yes.

@@ -17,7 +17,7 @@ Each lesson has one home. Copy nothing to a second place.
 
 Two more rules decide the skill.
 
-- Guidance that names a technology goes to that technology's skill, so that a general skill does not load it where the technology is absent.
+- Written augmentation that names a technology goes to that technology's skill, so that a general skill does not load it where the technology is absent.
 - A lesson about work that a third-party skill does goes into a skill of the user's own for that work. A third-party skill is one that has no folder under `library/skills/` here, and its installer overwrites its folder.
 
 ## The five places, in one order
@@ -36,16 +36,16 @@ A lesson starts where the filing questions put it. It moves up one place only af
 
 | Finding | Kind of lesson | Propose |
 | --- | --- | --- |
-| No guidance covers the mistake | Either | One lesson, placed by the filing questions |
-| Guidance exists but was not in context | Either | See the next table |
-| Guidance was in context and not followed | Exact condition | The exact wording. If the correction returns, remark that an enforced rule is due |
-| Guidance was in context and not followed | Judgment | The reason, stated beside the principle. If the correction returns, one place up |
-| Guidance was followed where it does not apply | Exact condition | The corrected condition |
-| Guidance was followed where it does not apply | Judgment | The reason, so that an agent can see where the lesson stops. Then one place down |
+| No written augmentation covers the mistake | Either | One lesson, placed by the filing questions |
+| Some exists but was not in context | Either | See the next table |
+| It was in context and not followed | Exact condition | The exact wording. If the correction returns, remark that an enforced rule is due |
+| It was in context and not followed | Judgment | The reason, stated beside the principle. If the correction returns, one place up |
+| It was followed where it does not apply | Exact condition | The corrected condition |
+| It was followed where it does not apply | Judgment | The reason, so that an agent can see where the lesson stops. Then one place down |
 
 An exact condition is one command, one path or one event. A judgment is a line the user draws case by case, such as when to look for a reference first. Never narrow a judgment into a rule because it was followed in the wrong place. That turns "consider this" into "always do this", which is the mistake the correction named.
 
-| Why the guidance was not in context | Propose |
+| Why it was not in context | Propose |
 | --- | --- |
 | Its skill did not load | Check that the client's catalog shows the skill. Codex shows a name and a location without the description by default, so there the name must carry the trigger. Then reword the name and the description, and test them only with the user's yes. If the correction returns, the instruction file |
 | A different skill of the user's was active for this work | Move the lesson to that skill |
