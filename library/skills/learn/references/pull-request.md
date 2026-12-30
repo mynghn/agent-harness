@@ -42,7 +42,7 @@ The user reads this to judge the proposal quickly, so fill every part and keep e
 <instruction file: n characters, and m before this change. Skill file: n lines. Look-alike skills: none, or their names>
 
 ## Remark
-<only when there is one. Longer guidance or an enforced rule that looks due: what the fork saw, quoted. Or a command of the client's own that would show you more: what it shows, and whether it is billed>
+<only when there is one. Free-form augmentation or an enforced rule that looks due: what the fork saw, quoted. Or a command of the client's own that would show you more: what it shows, and whether it is billed>
 
 Session: <the client, and its id for this session when the client gives one>
 ```
@@ -64,4 +64,4 @@ The scope is the skill's name, or `instructions` for the instruction file, or `h
 - Quote only the user's own words. The repository is public, so leave out what is plainly private, such as a secret, a person's name or another project's details.
 - The session line holds the client's name and the id only, never a path. `clients.md` says where each client keeps the id. A client that gives none gets a line with its name alone.
 - Leave the `## Remark` part out when you have nothing to remark.
-- A pull request for longer guidance, written with the user in a live session, is free in form. It keeps the checks line and the session line.
+- A pull request for free-form augmentation, written with the user in a live session, is free in form. It keeps the checks line and the session line.

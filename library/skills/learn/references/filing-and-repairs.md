@@ -20,9 +20,9 @@ Two more rules decide the skill.
 - Written augmentation that names a technology goes to that technology's skill, so that a general skill does not load it where the technology is absent.
 - A lesson about work that a third-party skill does goes into a skill of the user's own for that work. A third-party skill is one that has no folder under `library/skills/` here, and its installer overwrites its folder.
 
-## The five places, in one order
+## The five exposure levels, in one order
 
-The list runs from the place where an agent sees a text least often to the place where it sees it most often. "Up" means toward the end of the list, and "down" toward its start.
+The list runs from the level at which an agent sees a text least often to the level at which it sees it most often. "Up" means toward the end of the list, and "down" toward its start.
 
 1. A resource of a skill. In context when the agent reads it. It costs nothing until then.
 2. The lessons section of a skill. In context when the agent judges that the skill's work is going on. It can be missed.
@@ -30,7 +30,7 @@ The list runs from the place where an agent sees a text least often to the place
 4. The instruction file, with the block's name inside a sentence of a hook prompt. The name is shown each time that hook runs.
 5. The same, with the name alone on a line of the hook prompt. The reminder then copies the whole block each time that hook runs.
 
-A lesson starts where the filing questions put it. It moves up one place only after it was missed where it sits, and each move is its own pull request. It moves down one place when it is applied where it does not fit, or when a newer model no longer needs it there.
+A lesson starts where the filing questions put it. It moves up one level only after it was missed where it sits, and each move is its own pull request. It moves down one level when it is applied where it does not fit, or when a newer model no longer needs it there.
 
 ## The repair for each finding
 
@@ -39,9 +39,9 @@ A lesson starts where the filing questions put it. It moves up one place only af
 | No written augmentation covers the mistake | Either | One lesson, placed by the filing questions |
 | Some exists but was not in context | Either | See the next table |
 | It was in context and not followed | Exact condition | The exact wording. If the correction returns, remark that an enforced rule is due |
-| It was in context and not followed | Judgment | The reason, stated beside the principle. If the correction returns, one place up |
+| It was in context and not followed | Judgment | The reason, stated beside the principle. If the correction returns, one level up |
 | It was followed where it does not apply | Exact condition | The corrected condition |
-| It was followed where it does not apply | Judgment | The reason, so that an agent can see where the lesson stops. Then one place down |
+| It was followed where it does not apply | Judgment | The reason, so that an agent can see where the lesson stops. Then one level down |
 
 An exact condition is one command, one path or one event. A judgment is a line the user draws case by case, such as when to look for a reference first. Never narrow a judgment into a rule because it was followed in the wrong place. That turns "consider this" into "always do this", which is the mistake the correction named.
 
@@ -55,7 +55,7 @@ An exact condition is one command, one path or one event. A judgment is a line t
 
 ## When to remark, and stop
 
-A lesson is one or two sentences. Remark that longer guidance or an enforced rule looks due, quote what you saw, and write nothing more, when any of these holds.
+A lesson is one or two sentences. Remark that free-form augmentation or an enforced rule looks due, quote what you saw, and write nothing more, when any of these holds.
 
 - The correction carried a reason or a principle that one or two sentences cannot hold.
 - The new lesson shares a cause with lessons already in that skill.

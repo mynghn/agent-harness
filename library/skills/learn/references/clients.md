@@ -1,6 +1,6 @@
 # What each client brings
 
-Read this once you have a finding, before you write longer guidance or a new skill, and when you review the library.
+Read this once you have a finding, before you write free-form augmentation or a new skill, and when you review the library.
 
 Each client brings tools, guides and a session id of its own for this work. Use the tools as advisers. No program of this repository calls one, and a tool that has changed or gone is skipped.
 
@@ -16,7 +16,7 @@ Everything in this file is a fact about a client at one moment: a command, a plu
 
 | What the tool gives | Claude Code | Codex | Antigravity |
 | --- | --- | --- | --- |
-| A second reader for longer guidance | The `skill-creator` skill, when its plugin is installed | The bundled `skill-creator` skill | `/agy-customizations`, which loads Antigravity's own guide to rules, skills and hooks |
+| A second reader for free-form augmentation | The `skill-creator` skill, when its plugin is installed | The bundled `skill-creator` skill | `/agy-customizations`, which loads Antigravity's own guide to rules, skills and hooks |
 | A second reader for the instruction file | The `claude-md-improver` skill and the `/revise-claude-md` command, when the `claude-md-management` plugin is installed. Their criteria are written for one repository's file, with its commands and architecture, so take from them only what fits a file about how the user works. Both offer to edit the file themselves | None found. `/init` only writes a first file for one repository | None found beyond `/agy-customizations` |
 | A check of the instruction text | `/doctor prompt-audit`: instructions written for older models, references to files or commands that do not exist, and files that contradict each other | None found | None found |
 | What the loaded text and unused skills cost | `/doctor`, `/skill-doctor`, which also shows how often each skill is used, and `/context` | `/status`, for context use as a whole | `/context`, and the Customizations panel |
@@ -36,7 +36,7 @@ When to recommend one is your judgment. Two examples: after a finding that a ski
 
 ## An authoring skill
 
-In a live session, before you draft longer guidance, a new skill or a larger change to the instruction file, load the client's authoring skill for that kind of text if your catalog has one, and work with it from the start. Keep from it only what the Agent Skills standard or another vendor's guide also says. Leave out advice that one vendor gives for its own model.
+In a live session, before you draft free-form augmentation, a new skill or a larger change to the instruction file, load the client's authoring skill for that kind of text if your catalog has one, and work with it from the start. Keep from it only what the Agent Skills standard or another vendor's guide also says. Leave out advice that one vendor gives for its own model.
 
 The source order for the rules of writing a skill:
 

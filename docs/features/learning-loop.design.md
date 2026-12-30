@@ -43,7 +43,7 @@ I can also start the skill by name, on an instruction, on a client's memory note
 | Failure mode | A kind of mistake that agents make again and again |
 | Instruction file | `library/AGENTS.md`, the one text that every client loads in every session |
 | Lesson | One or two sentences of corrected instruction, with the reason |
-| Longer guidance | Principles, procedure and taste: the rest of a skill's instructions, and its resources |
+| Free-form augmentation | Principles, procedure and taste: the rest of a skill's instructions, and its resources |
 | Finding | The skill's answer to one question: why did the agent fall into this failure mode, given the written augmentation it had? |
 | Fork | A copy of the conversation in an agent of its own, where the skill is followed outside my task |
 | Hook prompt | My text for one hook. It names blocks of the instruction file |
@@ -72,23 +72,23 @@ A fork made at the correction holds the mistake and my words, and none of the re
 
 The price is that the fork never sees how the fix ended. If I correct again during the fix, a second fork may start, so the skill looks at the open pull requests before it proposes.
 
-### Unattended, one lesson. Longer guidance only with me
+### Unattended, one lesson. Free-form augmentation only with me
 
-One question separates the two kinds of writing: is the content already in the conversation? A correction pins a lesson down, so a fork can draft it and I can judge it quickly. Longer guidance is with me, not in the conversation, so it is written in a live session. The risk of letting an agent rewrite freely has a name: "context collapse, where iterative rewriting erodes details over time" ([ACE][ace]).
+One question separates the two kinds of writing: is the content already in the conversation? A correction pins a lesson down, so a fork can draft it and I can judge it quickly. Free-form augmentation is with me, not in the conversation, so it is written in a live session. The risk of letting an agent rewrite freely has a name: "context collapse, where iterative rewriting erodes details over time" ([ACE][ace]).
 
-A fork may remark that longer guidance or an enforced rule looks due. It quotes what it saw and stops. Every pull request ends with a session line, the client's name and its id for the session, so that I can return to the fork that wrote it.
+A fork may remark that free-form augmentation or an enforced rule looks due. It quotes what it saw and stops. Every pull request ends with a session line, the client's name and its id for the session, so that I can return to the fork that wrote it.
 
 ### Four findings, and a repair for each
 
 The repair depends on why the agent fell into the failure mode. No written augmentation covered the mistake. Or some existed but was not in context. Or it was in context and not followed. Or it was followed where it does not apply. `references/filing-and-repairs.md` holds the repair for each.
 
-### Five places in one order
+### Five exposure levels in one order
 
-A lesson can sit in five places, from the one an agent sees least often to the one it sees most often: a resource of a skill, the lessons section of a skill, the instruction file, the instruction file with its block named in a hook prompt, and the same with the block copied in full by the hook.
+A lesson can sit at five exposure levels, from the one an agent sees least often to the one it sees most often: a resource of a skill, the lessons section of a skill, the instruction file, the instruction file with its block named in a hook prompt, and the same with the block copied in full by the hook.
 
 A lesson starts where it applies, not where it would be loudest. Claude Code draws that line for its own file, which is for "facts Claude should hold in every session" ([Claude Code][cc-memory]). The standard draws it inside a skill: "Keep gotchas in `SKILL.md` where the agent reads them before encountering the situation. A separate reference file works if you tell the agent when to load it" ([best practices][skills-bp]).
 
-A lesson moves up one place only after it was missed where it sits, so every move answers an observed miss. It moves down when it is applied where it does not fit, or when a newer model no longer needs it there. The higher places are paid for in every session. Each lesson has one home, and nothing is copied to a second place.
+A lesson moves up one level only after it was missed where it sits, so every move answers an observed miss. It moves down when it is applied where it does not fit, or when a newer model no longer needs it there. The higher levels are paid for in every session. Each lesson has one home, and nothing is copied to a second place.
 
 ### A lesson of judgment stays a principle
 
@@ -142,7 +142,7 @@ The loop builds on four things that each client documents: a path for the instru
 
 ## How the library stays in good form
 
-Corrections push written augmentation in and up. Three things measure a change: whether I make that correction again, the standard's trigger test for a skill's name and description ([Agent Skills][skills-desc]), and my reading of longer guidance. A new skill is added only when no skill fits, because selection suffers from "semantic confusability among similar skills, rather than library size alone" ([Li][li]).
+Corrections push written augmentation in and up. Three things measure a change: whether I make that correction again, the standard's trigger test for a skill's name and description ([Agent Skills][skills-desc]), and my reading of free-form augmentation. A new skill is added only when no skill fits, because selection suffers from "semantic confusability among similar skills, rather than library size alone" ([Li][li]).
 
 Nothing here runs by itself. I call the skill by name to review the library, for example when a new model generation arrives, and each lesson that moves or leaves gets its own pull request. A stored case, my request with my correction as the pass mark, can later show that a model no longer needs a lesson. Stored cases go under `evals/` at the repository's root, which any feature can use. None exists yet.
 
@@ -155,13 +155,13 @@ Each part exists for a weakness of today's models, so each can be taken out with
 | The reminder | Switch off the hook entries, as `hooks/README.md` says, or empty the prompt file | Everything else. The instruction file is still loaded in every session |
 | One block's name at the hook | A pull request that removes the name from the prompt file | The block, in the instruction file |
 | The unattended start | A pull request that removes the `<corrections>` block and its name in the prompt file | The skill, when I call it by name |
-| One lesson | A pull request that moves it down one place, or removes it | The rest of its skill |
+| One lesson | A pull request that moves it down one level, or removes it | The rest of its skill |
 
 ## Limits
 
 - A correction that I give once per session and do not mark as standing is connected only by the client's memory. On a client without memory, such a correction reaches the library only when I call the skill by name.
 - The start rests on the agent noticing a signal. When it does not, I call the skill by name.
-- A lesson of judgment can sit in the instruction file, be named at a hook, and still be missed. Claude Code says of its own instruction file: "there's no guarantee of strict compliance, especially for vague or conflicting instructions" ([Claude Code][cc-memory]). The loop then ends in a remark that the matter needs longer guidance, written with me.
+- A lesson of judgment can sit in the instruction file, be named at a hook, and still be missed. Claude Code says of its own instruction file: "there's no guarantee of strict compliance, especially for vague or conflicting instructions" ([Claude Code][cc-memory]). The loop then ends in a remark that the matter needs free-form augmentation, written with me.
 
 ## What has never run
 

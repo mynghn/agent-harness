@@ -34,7 +34,7 @@ in context when the situation returns.
   a correction holds from now on, or they complain that agents keep doing
   it. A complaint is the earliest of the three, and may not yet say what
   the user wants instead.
-- **Longer guidance**: principles, procedure and taste. It is the rest of a
+- **Free-form augmentation**: principles, procedure and taste. It is the rest of a
   skill's instructions and its resources, and it is written only with the
   user.
 - **Client**: the program an agent runs in: Claude Code, Codex or
@@ -50,8 +50,9 @@ in context when the situation returns.
   this failure mode, given the written augmentation it had? There are four:
   none covers the mistake; some exists but was not in context; it was in
   context and not followed; it was followed where it does not apply.
-- **Place**: where a lesson sits. There are five, from the one an agent sees
-  least often to the one it sees most often: a resource of a skill, a
+- **Exposure level**: how often an agent sees a lesson, by where it sits.
+  There are five levels, from the one an agent sees least often to the one
+  it sees most often: a resource of a skill, a
   skill's lessons section, the instruction file, the instruction file with
   its block named in a hook prompt, and the same with the block copied in
   full.
@@ -116,7 +117,7 @@ no way to fork, tell the user in one line that this skill is due, and stop.
 
 In a fork you work unattended, so keep to one lesson: one line added, reworded
 or moved. A small change is quick for the user to judge. If the matter needs
-more than a lesson, such as longer guidance or an enforced rule, say so in
+more than a lesson, such as free-form augmentation or an enforced rule, say so in
 the pull request's remark and in your result, and stop there. If a
 complaint is all you have, and nothing in the conversation or the client's
 memory shows what the user wants instead, write no lesson and open no pull
@@ -130,9 +131,9 @@ the user means, propose wording, and let them settle it. When the user brings
 an idea of their own with no failure mode behind it, there is no finding to
 reach: search as step 2 says for written augmentation that already covers
 it, then
-discuss and write as for longer guidance. Longer guidance is
+discuss and write as for free-form augmentation. Free-form augmentation is
 written only this way, because its content is with the user and not in the
-conversation. Before you draft longer guidance or a new skill, read
+conversation. Before you draft free-form augmentation or a new skill, read
 `references/clients.md`. If your catalog has the client's own authoring
 skill, load it and work with it from the start. Keep from it only what the
 Agent Skills standard or another vendor also says, and run nothing billed,
@@ -164,5 +165,5 @@ project's details.
   skill, and before you write a new skill.
 - Read `references/clients.md` once you have a finding. It lists the
   client's own tools that you may recommend, and says where the session id
-  is. Read it too before you write longer guidance or a new skill, and
+  is. Read it too before you write free-form augmentation or a new skill, and
   when you review the library.
