@@ -1,6 +1,6 @@
 # The learning loop
 
-Agents keep falling into certain failure modes, and I see the same one again and again: I correct it, I correct it again, or I complain that it keeps happening. I want no agent to fall into it again, in any client, on any machine. The learning loop is how that happens here: one failure mode becomes one small change to my written augmentation, which is everything I have written for agents to read on top of what a client and a model bring. The change is proposed by an agent as a pull request, and it is live for every client once I merge it.
+Agents keep falling into certain failure modes, and I see the same one again and again: I correct it, I correct it again, or I complain that it keeps happening. I want no agent to fall into it again, in any client, on any machine. The learning loop is how that happens here: one failure mode becomes one small change to my written augmentations, which are everything I have written for agents to read on top of what a client and a model bring. The change is proposed by an agent as a pull request, and it is live for every client once I merge it.
 
 Two sources name the practice. One calls it harness engineering: when an agent makes a mistake, you "engineer a solution such that the agent never makes that mistake again" ([Hashimoto][hashimoto]). The Agent Skills standard gives the step itself: "When an agent makes a mistake you have to correct, add the correction to the gotchas section" ([best practices][skills-bp]). The loop does that step for me, and leaves the decision with me.
 
@@ -38,7 +38,7 @@ I can also start the skill by name, on an instruction, on a client's memory note
 | Term | Meaning |
 | --- | --- |
 | Client | The program an agent runs in: Claude Code, Codex or Antigravity |
-| Written augmentation | Everything I have written for agents to read on top of what a client and a model bring: the instruction file, the hook prompts, the lessons, and the rest of each skill with its resources |
+| Written augmentations | Everything I have written for agents to read on top of what a client and a model bring: the instruction file, the hook prompts, the lessons, and the rest of each skill with its resources |
 | Library | The folder `library`, which holds all of the written augmentation |
 | Failure mode | A kind of mistake that agents make again and again |
 | Instruction file | `library/AGENTS.md`, the one text that every client loads in every session |

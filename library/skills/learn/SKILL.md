@@ -1,20 +1,20 @@
 ---
 name: learn
-description: Turns a failure mode that the user keeps seeing in agents, or an idea of theirs, into one proposed change to their written augmentation, as a pull request they merge. Written augmentation is everything the user has written for agents to read on top of what a client and a model bring, namely the instruction file, lessons, skills and their references. Use when the user repeats a correction, says that one holds from now on, complains that agents keep making the same kind of mistake ("why do you keep doing this?"), corrects what a lesson or memory note already covers, wants a new skill or other augmentation of their own written, or asks for this skill by name.
+description: Turns a failure mode that the user keeps seeing in agents, or the user's own idea for a new skill or a new standing instruction, into one proposed change to their written augmentations, as a pull request they merge. Written augmentations are the texts the user has written for agents to read on top of their built-in behaviour, namely the global instruction file (AGENTS.md), the skills with their reference files, and the short corrected instructions kept inside both. Use when the user repeats a correction, says that one holds from now on, complains that agents keep making the same kind of mistake ("why do you keep doing this?"), corrects what one of those texts or a memory note already covers, wants a new skill or other augmentation of their own written, or asks for this skill by name.
 ---
 
 Agents keep falling into certain failure modes, and the user sees the same
 one again and again. This work turns one failure mode into one small change
-to the user's written augmentation, which they read and merge. A good result is a lesson the user would have
+to the user's written augmentations, which they read and merge. A good result is a lesson the user would have
 written: short, true beyond today's task, and filed where an agent has it in
 context when the situation returns.
 
 ## Terms
 
-- **Written augmentation**: everything the user has written for agents to
-  read on top of what a client and a model bring. It is the instruction
+- **Written augmentations**: everything the user has written for agents to
+  read on top of what a client and a model bring. They are the instruction
   file, the hook prompts, the lessons, and the rest of each skill with its
-  resources. The library holds all of it.
+  resources. The library holds all of them.
 - **Failure mode**: a kind of mistake that agents make again and again. The
   user shows you one in three ways: they repeat a correction, they say that
   a correction holds from now on, or they complain that agents keep doing
