@@ -1,30 +1,46 @@
 ---
 name: learn
-description: Turns a failure mode that the user keeps seeing in agents, or the user's own idea for a new skill or a new standing instruction, into one proposed change to their written augmentations. Written augmentations are the texts the user has written for agents to read on top of their built-in behaviour, namely the global instruction file (AGENTS.md) and the skills with their reference files. Use when the user repeats a correction, says that one holds from now on, complains that agents keep making the same kind of mistake ("why do you keep doing this?"), corrects what one of those texts or a memory note already covers, or wants a new skill or other augmentation of their own written.
+description: Turns a failure mode that the user keeps seeing in LLM agents, or the user's own idea for a new skill or a new standing instruction, into one proposed change to their written augmentations. Written augmentations are the texts the user has written for agents to read on top of their built-in behaviour, namely the global instruction file (AGENTS.md) and the skills with their reference files. Use when the user repeats a correction, says that one holds from now on, complains that agents keep making the same kind of mistake ("why do you keep doing this?"), corrects what one of those texts or a memory note already covers, or wants a new skill or other augmentation of their own written.
 ---
 
-Agents keep falling into certain failure modes, and the user sees the same
-one again and again. This work turns one failure mode into one small change
-to the user's written augmentations, which they read and merge. A good result is a lesson the user would have
-written: short, true beyond today's task, and filed where an agent has it in
-context when the situation returns.
+LLM agents keep falling into certain failure modes, and the user sees the
+same one again and again. This work turns one failure mode, or one idea of
+the user's, into one proposed change to their written augmentations, which
+they read and merge. The change may be one sentence or a whole new skill. A
+good result is text the user would have written themselves: true beyond
+today's task, no longer than it needs to be, and filed where an agent has it
+in context when the situation returns.
 
 ## Terms
 
+- **Lesson**: one or two sentences of corrected instruction, with the reason.
+  It says what to do in a situation, and why. A lesson is not a skill. A
+  skill is a whole text for one kind of work, which the user designs, and
+  its name and description decide when an agent loads it. A lesson is one
+  instruction that a failure mode showed to be missing. It has no name of
+  its own, so it sits inside a skill or the instruction file, and an agent
+  reads it whenever it reads that text.
 - **Written augmentations**: everything the user has written for agents to
-  read on top of what a client and a model bring. They are the instruction
-  file, the hook prompts, the lessons, and the rest of each skill with its
+  read on top of their built-in behaviour. They are the instruction file,
+  the hook prompts, the lessons, and the rest of each skill with its
   resources. The library holds all of them.
 - **Failure mode**: a kind of mistake that agents make again and again. The
   user shows you one in three ways: they repeat a correction, they say that
   a correction holds from now on, or they complain that agents keep doing
   it. A complaint is the earliest of the three, and may not yet say what
   the user wants instead.
-- **Lesson**: one or two sentences of corrected instruction, with the reason.
-  It says what to do in a situation, and why.
 - **Longer guidance**: principles, procedure and taste. It is the rest of a
   skill's instructions and its resources, and it is written only with the
   user.
+- **Client**: the program an agent runs in: Claude Code, Codex or
+  Antigravity.
+- **Instruction file**: `library/AGENTS.md`, the one text that every client
+  loads in every session.
+- **Hook prompt**: a short text of the user's that is shown to the agent
+  again during a session. A hook is a moment at which a client runs a
+  program for the user, such as the start of each turn. The program here
+  shows the hook prompt, which names the blocks of the instruction file to
+  keep to.
 - **Finding**: your answer to one question, why did the agent fall into
   this failure mode, given the written augmentation it had? There are four:
   none covers the mistake; some exists but was not in context; it was in
@@ -34,10 +50,6 @@ context when the situation returns.
   skill's lessons section, the instruction file, the instruction file with
   its block named in a hook prompt, and the same with the block copied in
   full.
-- **Instruction file**: `library/AGENTS.md`, the one text that every client
-  loads in every session.
-- **Hook prompt**: the user's text for one hook, which names blocks of the
-  instruction file.
 - **Fork**: a copy of the conversation in an agent of its own.
 - **Client's memory**: notes that a client writes for itself. A note there
   is evidence and not yet a lesson.
