@@ -62,7 +62,7 @@ An agent's proposal changes the library only, and never a program. The skill say
 
 The signals are a repeated correction, a correction that I say holds from now on, and a complaint that agents keep making the same kind of mistake. The agent recognises them by meaning, and no program matches words or counts turns. The first two have a precedent. Antigravity's guide lists "You repeat the same correction" as the sign of a "Standing convention stuck in chat" ([Antigravity][ag-prompting]). The review prompt of Hermes Agent says to "never turn a one-off request into a standing preference" "unless the user marked it general ('always', 'from now on', 'remember')" ([Hermes][hermes-review]).
 
-The complaint has no source behind it. It is my own habit: I often ask an agent why it keeps doing something before I have worked out the correction. A complaint names the failure mode and may not say what I want instead, so a fork that has only the complaint writes no lesson. It returns at once with its question, my session shows it to me, and my answer goes back to the same fork. It asks this way once only. A matter that needs discussion goes to a live session, because no client documents a way for me to keep talking with a fork that has returned: Claude Code removes a finished fork from its panel, and Codex has me steer a spawned agent by asking the main one.
+The complaint has no source behind it. It is my own habit: I often ask an agent why it keeps doing something before I have worked out the correction. A complaint names the failure mode and may not say what I want instead, so a fork that has only the complaint writes no lesson and hands over to me, as the section on unattended work below says.
 
 Three kinds of correction or complaint make no lesson: one that holds for this task only, one about operating a single client, and one that says a tool is broken, which can change tomorrow.
 
@@ -76,7 +76,9 @@ The price is that the fork never sees how the fix ended. If I correct again duri
 
 One question separates the two kinds of writing: is the content already in the conversation? A correction pins a lesson down, so a fork can draft it and I can judge it quickly. Free-form augmentation is with me, not in the conversation, so it is written in a live session. The risk of letting an agent rewrite freely has a name: "context collapse, where iterative rewriting erodes details over time" ([ACE][ace]).
 
-A fork may find that free-form augmentation or an enforced rule looks due. It does not write that. It quotes what it saw, in the pull request's remark when it also has a lesson to propose, and otherwise in its result only: a pull request with nothing to merge would only be a message, and my session is where I read messages. Every pull request ends with a session line, the client's name and its id for the session, so that I can return to the fork that wrote it.
+A fork may find that free-form augmentation or an enforced rule looks due. It does not write that. When it also has a lesson to propose, it quotes what it saw in the pull request's remark.
+
+A fork that cannot finish hands over. That happens in two cases, which are one case in kind: it needs my answer, or no lesson can carry the matter. It returns at once with what it found and what it needs from me, and opens no pull request, because a pull request with nothing to merge would only be a message. My session shows me what it says, and my reply goes back to the same fork, which goes on with me as a live session. On both clients my words reach a returned fork only through the main agent: on Claude Code, "When a fork finishes successfully, Claude Code removes its row" from the panel where I could have typed to it ([Claude Code][cc-subagents]), and Codex says to "Ask Codex directly to steer a running subagent" ([Codex][codex-subagents]). When I want to talk without that, I call the skill by name in a session of my own. Every pull request ends with a session line, the client's name and its id for the session, so that I can return to the fork that wrote it.
 
 ### Four findings, and a repair for each
 
@@ -189,6 +191,7 @@ The feature is named after the skill, `learn`, and after its shape, a cycle that
 [cc-hooks]: https://code.claude.com/docs/en/hooks
 [cc-subagents]: https://code.claude.com/docs/en/sub-agents
 [codex-hooks]: https://learn.chatgpt.com/docs/hooks
+[codex-subagents]: https://developers.openai.com/codex/subagents
 [codex-memories]: https://learn.chatgpt.com/docs/customization/memories
 [ag-learn]: https://antigravity.google/docs/commands/learn
 [ag-prompting]: https://antigravity.google/docs/learn/prompting
