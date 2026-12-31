@@ -62,7 +62,7 @@ An agent's proposal changes the library only, and never a program. The skill say
 
 The signals are a repeated correction, a correction that I say holds from now on, and a complaint that agents keep making the same kind of mistake. The agent recognises them by meaning, and no program matches words or counts turns. The first two have a precedent. Antigravity's guide lists "You repeat the same correction" as the sign of a "Standing convention stuck in chat" ([Antigravity][ag-prompting]). The review prompt of Hermes Agent says to "never turn a one-off request into a standing preference" "unless the user marked it general ('always', 'from now on', 'remember')" ([Hermes][hermes-review]).
 
-The complaint has no source behind it. It is my own habit: I often ask an agent why it keeps doing something before I have worked out the correction. A complaint names the failure mode and may not say what I want instead, so a fork that has only the complaint writes no lesson and hands the question back to me.
+The complaint has no source behind it. It is my own habit: I often ask an agent why it keeps doing something before I have worked out the correction. A complaint names the failure mode and may not say what I want instead, so a fork that has only the complaint writes no lesson. It returns at once with its question, my session shows it to me, and my answer goes back to the same fork, which then works as a live session.
 
 Three kinds of correction or complaint make no lesson: one that holds for this task only, one about operating a single client, and one that says a tool is broken, which can change tomorrow.
 
