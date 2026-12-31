@@ -1,6 +1,6 @@
 # Filing and repairs
 
-Read this when you decide the change. One correction gets one change.
+Read this when you decide the change. One failure mode gets one change.
 
 ## Where a lesson goes
 
