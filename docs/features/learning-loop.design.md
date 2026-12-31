@@ -76,7 +76,7 @@ The price is that the fork never sees how the fix ended. If I correct again duri
 
 One question separates the two kinds of writing: is the content already in the conversation? A correction pins a lesson down, so a fork can draft it and I can judge it quickly. Free-form augmentation is with me, not in the conversation, so it is written in a live session. The risk of letting an agent rewrite freely has a name: "context collapse, where iterative rewriting erodes details over time" ([ACE][ace]).
 
-A fork may remark that free-form augmentation or an enforced rule looks due. It quotes what it saw and stops. Every pull request ends with a session line, the client's name and its id for the session, so that I can return to the fork that wrote it.
+A fork may find that free-form augmentation or an enforced rule looks due. It does not write that. It quotes what it saw, in the pull request's remark when it also has a lesson to propose, and otherwise in its result only: a pull request with nothing to merge would only be a message, and my session is where I read messages. Every pull request ends with a session line, the client's name and its id for the session, so that I can return to the fork that wrote it.
 
 ### Four findings, and a repair for each
 
