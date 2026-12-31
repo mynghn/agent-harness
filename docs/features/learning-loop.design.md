@@ -92,7 +92,7 @@ A lesson moves up one level only after it was missed where it sits, so every mov
 
 ### A lesson of judgment stays a principle
 
-A lesson about one exact command, path or event is worded exactly. A lesson of judgment is a line I draw case by case, so it stays a principle with its reason and never becomes an always-rule. The standard says: "Match the specificity of your instructions to the fragility of the task", and that explaining why "can be more effective than rigid directives" ([best practices][skills-bp]). Anthropic's own authoring skill calls "writing ALWAYS or NEVER in all caps, or using super rigid structures" a "yellow flag" ([skill-creator][skill-creator]).
+A lesson about one exact command, path or event is worded exactly. In a lesson of judgment the right action depends on the case, so it stays a clear but abstract principle with its reason and never becomes an always-rule. The standard says: "Match the specificity of your instructions to the fragility of the task", and that explaining why "can be more effective than rigid directives" ([best practices][skills-bp]). Anthropic's own authoring skill calls "writing ALWAYS or NEVER in all caps, or using super rigid structures" a "yellow flag" ([skill-creator][skill-creator]).
 
 A rule that must hold every time is a different thing: "If a rule must hold every time, make it a hook rather than a prompt instruction" ([Claude Code][cc-features]). Such a rule is code, so it is written with me, and a fork only remarks that one is due.
 

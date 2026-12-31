@@ -43,7 +43,7 @@ A lesson starts where the filing questions put it. It moves up one level only af
 | It was followed where it does not apply | Exact condition | The corrected condition |
 | It was followed where it does not apply | Judgment | The reason, so that an agent can see where the lesson stops. Then one level down |
 
-An exact condition is one command, one path or one event. A judgment is a line the user draws case by case, such as when to look for a reference first. Never narrow a judgment into a rule because it was followed in the wrong place. That turns "consider this" into "always do this", which is the mistake the correction named.
+An exact condition is one command, one path or one event. A judgment is a matter where the right action depends on the case, such as when to look for a reference first. Never narrow a judgment into a rule because it was followed in the wrong place. That turns "consider this" into "always do this", which is the mistake the correction named.
 
 | Why it was not in context | Propose |
 | --- | --- |
