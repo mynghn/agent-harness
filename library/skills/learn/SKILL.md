@@ -16,7 +16,7 @@ in context when the situation returns.
 - **Written augmentations**: everything the user has written for agents to
   read on top of their built-in behaviour. They are the instruction file,
   the hook prompts, the lessons, and the rest of each skill with its
-  resources. The library holds all of them.
+  resources. The library, defined below, holds all of them.
 - **Lesson**: one or two sentences of corrected instruction, with the reason.
   It says what to do in a situation, and why. A lesson is not a skill. A
   skill is a whole text for one kind of work, which the user designs, and
@@ -32,6 +32,8 @@ in context when the situation returns.
 - **Free-form augmentation**: principles, procedure and taste. It is the rest of a
   skill's instructions and its resources, and it is written only with the
   user.
+- **Library**: the folder `library` of the user's repository. It holds the
+  instruction file, `AGENTS.md`, the skills and the hook prompts.
 - **Failure mode**: a kind of mistake that agents make again and again. The
   user shows you one in three ways: they repeat a correction, they say that
   a correction holds from now on, or they complain that agents keep doing
@@ -62,12 +64,10 @@ in context when the situation returns.
 
 ## How to do the work
 
-The library is the folder `library` of the user's repository. Its
-live checkout is wherever the user cloned it, and this skill is installed as
-a link into it, so this command prints the checkout's path:
-`git -C ~/.agents/skills/learn rev-parse --show-toplevel`. The library holds the user's
-instruction file, `AGENTS.md`, their skills and their hook prompts. You
-propose a change, and the user merges it.
+The live checkout of the user's repository is wherever they cloned it. This
+skill is installed as a link into it, so this command prints the checkout's
+path: `git -C ~/.agents/skills/learn rev-parse --show-toplevel`. You propose
+a change to the library, and the user merges it.
 
 Where you run decides how you work. Called by name, work in the user's
 session and discuss. Otherwise this work belongs in a fork of the
