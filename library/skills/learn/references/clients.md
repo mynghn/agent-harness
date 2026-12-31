@@ -62,7 +62,7 @@ Every pull request ends with a session line, so that the user can return to the 
 
 | Client | Where the id is | How the user returns |
 | --- | --- | --- |
-| Claude Code | `$CLAUDE_CODE_SESSION_ID` | `claude --resume <id>`, from any directory. A fork is a subagent of that session, so the user then asks the agent to resume the fork that opened the pull request |
+| Claude Code | `$CLAUDE_CODE_SESSION_ID` | `claude --resume <id>`, from any directory. A fork is a subagent of that session, so the user then asks the agent to resume the fork that opened the pull request. While a fork runs, and for 30 seconds after it finishes, the user can also open it from the panel under the prompt or with `/tasks` and type to it directly |
 | Codex | `$CODEX_SESSION_ID`, the session that started you. `$CODEX_THREAD_ID` is your own id as a spawned agent, which cannot be resumed by itself | `codex resume <id>`. The user then asks the agent to continue the agent that opened the pull request |
 | Antigravity | `$ANTIGRAVITY_CONVERSATION_ID` | `agy --conversation <id>`, for a conversation that the `agy` program started. One from the desktop app is reopened there |
 
