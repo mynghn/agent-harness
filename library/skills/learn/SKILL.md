@@ -25,9 +25,9 @@ The live checkout of the user's repository is wherever they cloned it. This skil
 
 Where you run decides how you work, and you know it from the start. Whether a lesson is enough or free-form augmentation is needed shows only after you have looked, so that is decided inside each route.
 
-- **In the user's main session, not called by name:** this work belongs in a fork of the conversation, so that it stays out of the user's task. Start a fork for it and go back to the task. If you have no way to fork, tell the user in one line that this skill is due, and stop.
+- **In the user's main session, when the user has not asked for this skill:** this work belongs in a fork of the conversation, so that it stays out of the user's task. Start a fork for it and go back to the task. If you have no way to fork, tell the user in one line that this skill is due, and stop.
 - **In that fork:** follow the unattended route.
-- **Called by name, or reached by the user in a fork that handed over:** follow the live route.
+- **When the user asks for this skill, in any session, or reaches you in a fork that handed over:** follow the live route. On a client where you cannot fork, this is the only route.
 
 ### Unattended, in a fork
 
@@ -50,7 +50,7 @@ Do this work only. Leave the user's task to the main session, the fix included, 
 
 ### With the user, in a live session
 
-1. **Hear the user out.** They usually bring a raw idea or a failure mode in their own words. Ask what they mean, which work it is for, and what an agent does wrong without it. If they point you at something to read, such as a memory note, an earlier session or a part of the library to review, read it. Guess nothing about the user.
+1. **Hear the user out.** They usually bring a raw idea or a failure mode in their own words. If the failure is in the conversation above, quote their words from it. Ask what they mean, which work it is for, and what an agent does wrong without it. If they point you at something to read, such as a memory note, an earlier session or a part of the library to review, read it. Guess nothing about the user.
 2. **Search what already exists.** Search as step 2 of the unattended route says, and tell the user what you found.
 3. **Settle with the user which kind of writing it needs.** Only now can you tell. A lesson is enough when one or two sentences can carry the matter. Free-form augmentation is needed for principles, procedure or taste, and for a new skill of the user's design. Settle too whether it extends a skill that exists or needs a new one.
 4. **For a lesson,** follow steps 3 to 5 of the unattended route, with two differences. Where that route hands over, ask the user. And propose the wording and let the user settle it before you go on.
