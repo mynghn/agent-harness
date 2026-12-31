@@ -15,7 +15,7 @@ LLM agents keep falling into certain failure modes, and the user sees the same o
 - **Instruction file**: `library/AGENTS.md`, the one text that every client loads in every session.
 - **Hook prompt**: a short text of the user's that is shown to the agent again during a session. A hook is a moment at which a client runs a program for the user, such as the start of each turn. The program here shows the hook prompt, which names the blocks of the instruction file to keep to.
 - **Finding**: your answer to one question, why did the agent fall into this failure mode, given the written augmentation it had? There are four: none covers the mistake; some exists but was not in context; it was in context and not followed; it was followed where it does not apply.
-- **Exposure level**: how often an agent sees a lesson, by where it sits. There are five levels, from the one an agent sees least often to the one it sees most often: a resource of a skill, a skill's lessons section, the instruction file, the instruction file with its block named in a hook prompt, and the same with the block copied in full.
+- **Exposure level**: how often an agent sees a lesson, by where it sits. There are five levels, from the one an agent sees least often to the one it sees most often: a resource of a skill, a skill's lessons section, the instruction file, the instruction file with its block named in a hook prompt, and the same with the block copied in full. A lesson is raised one level only after it was missed where it sits, and lowered when it is applied where it does not fit.
 - **Fork**: a copy of the conversation in an agent of its own.
 - **Client's memory**: notes that a client writes for itself. A note there is evidence and not yet a lesson.
 
@@ -33,10 +33,10 @@ First decide which kind of writing this is, because the two are done differently
 2. **Search what already exists before you conclude.** Search the instruction file, every `SKILL.md`, and the conversation, for which skills loaded and which resources were read. Read the client's memory for this repository for two things: whether the user saw this failure mode in an earlier session, and how they worded it. A note there is evidence and not yet a lesson. Look at the open pull requests too, so that you do not propose a lesson twice.
 3. **Rule out what makes no lesson, then reach a finding.** First rule out three kinds of correction or complaint that make no lesson. One holds for this task only. One is about operating the client you run in, its own tools, flags, hooks or files, and not about the user's work. One says that a tool is broken or a problem unsolved, which can change tomorrow. For these, say which in one line and stop. Stop too when a complaint is all you have and nothing in the conversation or the client's memory shows what the user wants instead. Then you need the user's answer. In a live session, ask. In a fork, hand over, with the complaint in the user's words and the one thing you need to know. Otherwise reach one of the four findings.
 4. **Decide one change from the finding.** The finding says which kind of repair is due. One failure mode gets one change: one line added, reworded or moved.
-   - **Nothing covers the mistake:** add one lesson, and choose where it goes.
-   - **Something covers it but was not in context:** change nothing in what it says. Make it reach the agent: reword what loads it, or move it to where the agent was reading.
-   - **It was in context and not followed:** make it harder to miss, with exact wording for an exact condition or the reason for a judgment.
-   - **It was followed where it does not apply:** correct the condition, or state the reason so that an agent can see where the lesson stops.
+   - **Nothing covers the mistake:** add one lesson, and choose where it goes. That place sets its exposure level.
+   - **Something covers it but was not in context:** change nothing in what it says. Make it reach the agent: reword what loads it, move it to the skill that was active, or raise it one exposure level.
+   - **It was in context and not followed:** make it harder to miss, with exact wording for an exact condition or the reason for a judgment. If it was already reworded and the failure returned, raise it one exposure level.
+   - **It was followed where it does not apply:** correct the condition, or state the reason so that an agent can see where the lesson stops, and lower it one exposure level.
 
    `references/filing-and-repairs.md` holds the questions that place a new lesson and the exact repair for each case. Read it before you decide.
 
