@@ -32,7 +32,13 @@ First decide which kind of writing this is, because the two are done differently
 1. **Collect the evidence.** In a fork it is the conversation above: quote the user's original instruction and each correction or complaint in their words. In a live session it is what the user tells you, and anything they point you at, such as a memory note or an earlier session. Use only what you can point to, a message of the user's or a result, and guess nothing about the user.
 2. **Search what already exists before you conclude.** Search the instruction file, every `SKILL.md`, and the conversation, for which skills loaded and which resources were read. Read the client's memory for this repository for two things: whether the user saw this failure mode in an earlier session, and how they worded it. A note there is evidence and not yet a lesson. Look at the open pull requests too, so that you do not propose a lesson twice.
 3. **Rule out what makes no lesson, then reach a finding.** First rule out three kinds of correction or complaint that make no lesson. One holds for this task only. One is about operating the client you run in, its own tools, flags, hooks or files, and not about the user's work. One says that a tool is broken or a problem unsolved, which can change tomorrow. For these, say which in one line and stop. Then reach one of the four findings.
-4. **Decide one change.** Use `references/filing-and-repairs.md`.
+4. **Decide one change from the finding.** The finding says which kind of repair is due, and one failure mode gets one change.
+   - **Nothing covers the mistake:** add one lesson, and choose where it goes.
+   - **Something covers it but was not in context:** change nothing in what it says. Make it reach the agent: reword what loads it, or move it to where the agent was reading.
+   - **It was in context and not followed:** make it harder to miss, with exact wording for an exact condition or the reason for a judgment.
+   - **It was followed where it does not apply:** correct the condition, or state the reason so that an agent can see where the lesson stops.
+
+   `references/filing-and-repairs.md` holds the questions that place a new lesson and the exact repair for each case. Read it before you decide.
 5. **Word the lesson.** Say what to do in a situation, and why, in one or two sentences. Word it for any agent that does this work. Do not address it to an agent in one client or on one model, and rely on no equipment that only one client has. A client or a model may be what the work is about. Word an exact condition exactly. Keep a judgment as a principle with its reason, because the user draws that line case by case, and a rule would be applied where it does not fit. Leave the incident out: no dates, ticket numbers or quoted messages, so that the lesson stands without them.
 6. **Propose the change**, as the last section says.
 
