@@ -35,8 +35,8 @@ First decide which kind of writing this is, because the two are done differently
 4. **Decide one change from the finding.** The finding says which kind of repair is due. One failure mode gets one change: one line added, reworded or moved.
    - **Nothing covers the mistake:** add one lesson, and choose where it goes. That place sets its exposure level.
    - **Something covers it but was not in context:** change nothing in what it says. Make it reach the agent: reword what loads it, move it to the skill that was active, or raise it one exposure level.
-   - **It was in context and not followed:** make it harder to miss, with exact wording for an exact condition or the reason for a judgment. If it was already reworded and the failure returned, raise it one exposure level.
-   - **It was followed where it does not apply:** correct the condition, or state the reason so that an agent can see where the lesson stops, and lower it one exposure level.
+   - **It was in context and not followed:** make it harder to miss, with exact wording for an exact condition or the reason for a judgment. If the failure returns after that, raise a judgment one exposure level, and for an exact condition say that an enforced rule is due.
+   - **It was followed where it does not apply:** correct an exact condition. For a judgment, state the reason so that an agent can see where the lesson stops, and lower it one exposure level.
 
    `references/filing-and-repairs.md` holds the questions that place a new lesson and the exact repair for each case. Read it before you decide.
 
