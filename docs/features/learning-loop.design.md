@@ -78,7 +78,7 @@ One question separates the two kinds of writing: is the content already in the c
 
 A fork may find that free-form augmentation or an enforced rule looks due. It does not write that. When it also has a lesson to propose, it quotes what it saw in the pull request's remark.
 
-A fork that cannot finish hands over. That happens in two cases, which are one case in kind: it needs my answer, or no lesson can carry the matter. It returns at once with what it found and what it needs from me, and opens no pull request, because a pull request with nothing to merge would only be a message. My session shows me what it says, and my reply goes back to the same fork, which goes on with me as a live session. Passing my reply on through the main agent is the route that works on every client. Whether I can also type to the fork myself depends on the client. On Claude Code I can: with a fork's transcript open, "follow-up messages and skills go to that agent", and a finished one stays listed in `/tasks` "for 30 seconds, or longer if you messaged it" ([Claude Code][cc-subagents]). Codex documents opening an agent's thread "to inspect progress or results", and for steering says to "Ask Codex directly to steer a running subagent" ([Codex][codex-subagents]). Every pull request ends with a session line, the client's name and its id for the session, so that I can return to the fork that wrote it.
+A fork that cannot finish hands over. That happens in two cases, which are one case in kind: it needs my answer, or no lesson can carry the matter. It returns at once with what it found and what it needs from me, and opens no pull request, because a pull request with nothing to merge would only be a message. My session shows me what it says. That first message is the fork's only duty. After it the fork waits, and when I reach it, it goes on with me as a live session. How I reach it is not fixed here, because each client has its own way, and `references/clients.md` lists them.
 
 ### Four findings, and a repair for each
 
@@ -191,7 +191,6 @@ The feature is named after the skill, `learn`, and after its shape, a cycle that
 [cc-hooks]: https://code.claude.com/docs/en/hooks
 [cc-subagents]: https://code.claude.com/docs/en/sub-agents
 [codex-hooks]: https://learn.chatgpt.com/docs/hooks
-[codex-subagents]: https://developers.openai.com/codex/subagents
 [codex-memories]: https://learn.chatgpt.com/docs/customization/memories
 [ag-learn]: https://antigravity.google/docs/commands/learn
 [ag-prompting]: https://antigravity.google/docs/learn/prompting

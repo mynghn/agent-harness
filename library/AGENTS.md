@@ -65,7 +65,6 @@ memory note already covers, first start a fork of this conversation. Tell it
 to follow the learn skill for that failure and to leave the fix to you. Then
 make the fix, and tell me in one line that the fork started. When it returns,
 tell me its result in one line. If it returns because it needs me, show me
-what it says at once, and give my reply to the same fork so that it goes on
-with me. If you have no way to fork, tell me that the learn skill is due, and
-make the fix.
+what it says at once. If you have no way to fork, tell me that the learn skill
+is due, and make the fix.
 </corrections>
