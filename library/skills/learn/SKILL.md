@@ -62,7 +62,7 @@ in context when the situation returns.
 
 ## How to do the work
 
-The library is the folder `library` of the user's public repository. Its
+The library is the folder `library` of the user's repository. Its
 live checkout is wherever the user cloned it, and this skill is installed as
 a link into it, so this command prints the checkout's path:
 `git -C ~/.agents/skills/learn rev-parse --show-toplevel`. The library holds the user's
