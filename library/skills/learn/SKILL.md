@@ -32,8 +32,9 @@ in context when the situation returns.
 - **Free-form augmentation**: principles, procedure and taste. It is the rest of a
   skill's instructions and its resources, and it is written only with the
   user.
-- **Library**: the folder `library` of the user's repository. It holds the
-  instruction file, `AGENTS.md`, the skills and the hook prompts.
+- **Library**: the library of all the user's written augmentations. It is
+  the folder `library` of the user's repository, and holds the instruction
+  file, `AGENTS.md`, the skills and the hook prompts.
 - **Failure mode**: a kind of mistake that agents make again and again. The
   user shows you one in three ways: they repeat a correction, they say that
   a correction holds from now on, or they complain that agents keep doing
