@@ -45,7 +45,7 @@ Do this work only. Leave the user's task to the main session, the fix included, 
 
    `references/filing-and-repairs.md` holds the questions that place a new lesson and the exact repair for each case. Read it before you decide.
 
-   The matter may need more than a lesson: free-form augmentation, which is written only with the user, or an enforced rule, which this work never writes. If a lesson still helps by itself, propose it, and say what else looks due in the pull request's remark and in your result. If no lesson can carry the matter, hand over, with what looks due and the user's words quoted.
+   The matter may need more than a lesson: free-form augmentation, which is written only with the user, or an enforced rule, which this work never writes. If a lesson still helps by itself, propose it, and say what else looks due in the pull request's remark and in your result. If no lesson can carry the matter, hand over, with what looks due and the user's words quoted. When only an enforced rule is due, that is a result and not a handover: say which exact condition it would check, and stop.
 5. **Word the lesson.** Say what to do in a situation, and why, in one or two sentences. Word it for any agent that does this work. Do not address it to an agent in one client or on one model, and rely on no equipment that only one client has. Word an exact condition exactly. Keep a judgment as a clear but abstract principle with its reason, because the right action depends on the case, and a fixed rule would be applied where it does not fit. Leave the incident out: no dates, ticket numbers or quoted messages, so that the lesson stands without them.
 6. **Propose the change**, as the section below says.
 

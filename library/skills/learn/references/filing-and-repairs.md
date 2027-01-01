@@ -55,7 +55,7 @@ An exact condition is one command, one path or one event. A judgment is a matter
 
 ## When to remark, and stop
 
-A lesson is one or two sentences. When any of these holds, free-form augmentation or an enforced rule looks due. A fork does not write that. It says what looks due and quotes what it saw: in the pull request's remark when it also has a lesson to propose, and otherwise it hands the matter over to the user, as `SKILL.md` says, with no pull request.
+A lesson is one or two sentences. When any of these holds, free-form augmentation or an enforced rule looks due. A fork does not write that. It says what looks due and quotes what it saw, in the pull request's remark when it also has a lesson to propose. When it has none, it opens no pull request: it hands the matter over to the user, as `SKILL.md` says, or, when only an enforced rule is due, says so in its result and stops.
 
 - The correction carried a reason or a principle that one or two sentences cannot hold.
 - The new lesson shares a cause with lessons already in that skill.
