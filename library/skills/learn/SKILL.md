@@ -65,7 +65,7 @@ Do this work only. Leave the user's task to the main session, the fix included, 
 2. **Search what already exists.** Search as step 2 of the unattended route says, and tell the user what you found.
 3. **Settle with the user which kind of writing it needs.** A lesson is enough when one or two sentences can carry the matter. Free-form augmentation is needed for principles, procedure or taste, and for a new skill of the user's design. Settle too whether it extends a skill that exists or needs a new one.
 4. **For a lesson,** follow steps 3 to 5 of the unattended route, with two differences. Where that route ends with no change, tell the user the reason, and where it hands over, ask the user. And propose the wording and let the user settle it before you go on.
-5. **For free-form augmentation,** bring the client's own help first. If your catalog has the client's own authoring skill, which `references/clients.md` names, load it and work with it from the start. Keep from it only what the Agent Skills standard or another vendor also says, and run nothing billed, such as an eval, without the user's yes. Then draft with the user: propose a shape first, then wording, and let them settle both. For a skill, new or not, follow `references/skills.md`. Its principles of writing are the measure for what you keep from the client's authoring skill. Word it for any agent that does this work, not for an agent in one client or on one model.
+5. **For free-form augmentation,** bring the client's own help first. If your catalog has the client's own authoring skill, which `references/clients.md` names, load it and work with it from the start. Keep from it only what the Agent Skills standard or another vendor also says, which the principles of writing in `references/skills.md` set out, and run nothing billed, such as an eval, without the user's yes. Then draft with the user: propose a shape first, then wording, and let them settle both. For a skill, new or not, follow `references/skills.md`. Word it for any agent that does this work, not for an agent in one client or on one model.
 6. **Propose the change**, as the section below says.
 
 ### Propose the change
@@ -85,7 +85,7 @@ Change only what is under `library/`, and `evals/` for a stored case. Leave the 
 
 Each reference holds what one step above leaves out, and is read at that step. `clients.md` is the one exception: it holds every fact about a single client, so that everything else reads the same on all of them.
 
-- Read `references/lessons.md` when you decide one change from a finding.
+- Read `references/lessons.md` when you decide one change from a finding, and when you word the lesson.
 - Read `references/skills.md` when what you write goes into a skill.
 - Read `references/instruction-file.md` when what you write goes into the instruction file.
 - Read `references/hook-prompts.md` when what you write goes into a hook prompt, which includes raising a lesson above the instruction file.

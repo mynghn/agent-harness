@@ -35,7 +35,7 @@ description: <what the skill does, and when to use it, on this one line>
 
 ## Principles of writing
 
-A skill's own text is free-form augmentation: its description, its opening, its sections and its resources. These principles are the common ground of the sources below, as read on 1 January 2027. They are also the measure for a client's authoring skill: keep from it what agrees with them.
+A skill's own text is free-form augmentation: its description, its opening, its sections and its resources. These principles are the common ground of the sources below, as read on 1 January 2027. They are also the measure for what you keep from a client's authoring skill.
 
 The sources, in this order:
 
@@ -51,7 +51,7 @@ The sources, in this order:
 | Match how exact an instruction is to how fragile the step is, and give the reason where several ways are valid | The standard: "Match the specificity of your instructions to the fragility of the task." Anthropic's authoring skill asks to explain "why things are important in lieu of heavy-handed musty MUSTs". Claude Code's page on skills says the opposite to save tokens, "State what to do rather than narrating how or why", and the standard ranks first |
 | Name one default, not a list of options | The standard: "pick a default and mention alternatives briefly" |
 | Teach how to approach a kind of problem, not the answer to one case | The standard: "the *approach* should generalize even when individual details are specific". Anthropic's authoring skill: "make the skill general and not super-narrow to specific examples" |
-| The description says what the skill does and when to use it, in the words of what the user is trying to do, and says where it stops | The standard: "the description carries the entire burden of triggering", so "Describe what the user is trying to achieve, not the skill's internal mechanics." Codex: "Explain exactly when this skill should and should not trigger." |
+| The description says what the skill does and when to use it, in the words of what the user is trying to do | The standard: "the description carries the entire burden of triggering", so "Describe what the user is trying to achieve, not the skill's internal mechanics." When a skill loads where it should not, the standard's repair is to "Add specificity about what the skill does *not* do", and Antigravity's is to "add explicit negative triggers" |
 | Try it on real work, and read what the agent did, not only what it produced | The standard: "Run the skill against real tasks", and "Read agent execution traces, not just final outputs." Codex: "Test prompts that should select the skill and similar prompts that should skip it." A billed test needs the user's yes |
 
 ## The first lesson in a skill

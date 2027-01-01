@@ -1,6 +1,6 @@
 # Lessons
 
-Read this at the step that decides one change from a finding. `SKILL.md` says which kind of repair each finding calls for. This file holds what that step leaves out: where a new lesson goes, the exact repair in each case, the order of the exposure levels, and the signs that a lesson cannot carry the matter.
+Read this at the step that decides one change from a finding, and again when you word the lesson. `SKILL.md` says which kind of repair each finding calls for. This file holds what that step leaves out: where a new lesson goes, the exact repair in each case, the order of the exposure levels, and the signs that a lesson cannot carry the matter.
 
 Two words run through the repairs. An exact condition is one command, one path or one event. A judgment is a matter where the right action depends on the case, such as when to look for a reference first.
 
@@ -19,7 +19,7 @@ Step 5 of `SKILL.md` says how a lesson is worded. This table gives the reason be
 | Word an exact condition exactly | The standard asks for exact wording "when operations are fragile, consistency matters, or a specific sequence must be followed" |
 | Keep a judgment as a principle with its reason, and never turn it into a fixed rule | The standard leaves the agent free "when multiple approaches are valid and the task tolerates variation", and says that there explaining why "can be more effective than rigid directives" |
 | Leave the incident out | The standard: "the *approach* should generalize even when individual details are specific" |
-| Use no capitals for emphasis, and no bold | Anthropic's authoring skill calls "writing ALWAYS or NEVER in all caps, or using super rigid structures" a "yellow flag". Claude Code says that emphasis "mostly makes Claude over-apply the rule", and OpenAI that it is "generally not necessary to use all-caps" |
+| Use no capitals for emphasis, and no bold | Anthropic's authoring skill calls "writing ALWAYS or NEVER in all caps, or using super rigid structures" a "yellow flag". Claude Code says that emphasis "mostly makes Claude over-apply the rule", and OpenAI, in its guide to prompting GPT-4.1, that it is "generally not necessary to use all-caps" |
 | Word it for any agent that does the work | This repository's own rule: one text serves every client, so a lesson names no client and no model |
 
 ## Nothing covers the mistake: where the new lesson goes

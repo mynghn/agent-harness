@@ -1,6 +1,6 @@
 # The clients
 
-Every fact about one client is in this file, and the other references hold none. A step of `SKILL.md` or another reference sends you here for one section, and the sections are in the order of the steps.
+Every fact that you look up about one client is in this file. The other references name a client only to give the reason for a rule that holds on all of them. A step of `SKILL.md` or another reference sends you here for one section, and the sections are in the order of the steps.
 
 Use a client's tools as advisers. No program of this repository calls one, and a tool that has changed or gone is skipped.
 
@@ -25,7 +25,7 @@ For `instruction-file.md`.
 
 ## The authoring skill
 
-For the step that drafts free-form augmentation. Leave out advice that one vendor gives for its own model.
+For the step that drafts free-form augmentation, which says what to keep from one.
 
 | A second reader for | Claude Code | Codex | Antigravity |
 | --- | --- | --- | --- |
