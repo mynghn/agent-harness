@@ -53,9 +53,9 @@ An exact condition is one command, one path or one event. A judgment is a matter
 | It sits in a resource that the agent did not read | Reword the line that says when to read it, or move the text into the lessons |
 | The live checkout was behind the repository | Nothing in the library. Tell the user to run `bin/sync` |
 
-## When to remark, and stop
+## When a lesson cannot carry the matter
 
-A lesson is one or two sentences. When any of these holds, free-form augmentation or an enforced rule looks due. A fork does not write that. It says what looks due and quotes what it saw, in the pull request's remark when it also has a lesson to propose. When it has none, it opens no pull request: it hands the matter over to the user, as `SKILL.md` says, or, when only an enforced rule is due, says so in its result and stops.
+A lesson is one or two sentences. When any of these holds, free-form augmentation or an enforced rule looks due. A fork does not write that. It says what looks due and quotes what it saw, in the pull request's remark when it also has a lesson to propose. When it has none, it opens no pull request: it hands the matter over to the user, as `SKILL.md` says, or, when only an enforced rule is due, ends with no change and says which exact condition the rule would check.
 
 - The correction carried a reason or a principle that one or two sentences cannot hold.
 - The new lesson shares a cause with lessons already in that skill.

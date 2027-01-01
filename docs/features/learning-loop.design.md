@@ -79,7 +79,7 @@ One question separates the two kinds of writing: is the content already in the c
 
 A fork may find that free-form augmentation or an enforced rule looks due. It does not write that. When it also has a lesson to propose, it quotes what it saw in the pull request's remark.
 
-A fork that cannot finish hands over. That happens in two cases, which are one case in kind: it needs my answer, or no lesson can carry the matter. It returns at once with what it found and what it needs from me, and opens no pull request, because a pull request with nothing to merge would only be a message. My session shows me what it says. That first message is the fork's only duty. After it the fork waits, and when I reach it, it goes on with me as a live session. How I reach it is not fixed here, because each client has its own way, and `references/clients.md` lists them.
+A fork's work ends in one of three ways: a pull request, no change with the reason in one line, or a handover. It ends with no change when nothing is to be written, for example when only an enforced rule is due. It hands over when it cannot go on without me: it needs my answer, or the matter needs free-form augmentation and no lesson helps. It returns at once with what it found and what it needs from me, and opens no pull request, because a pull request with nothing to merge would only be a message. My session shows me what it says. That first message is the fork's only duty. After it the fork waits, and when I reach it, it goes on with me as a live session. How I reach it is not fixed here, because each client has its own way, and `references/clients.md` lists them.
 
 ### Four findings, and a repair for each
 
