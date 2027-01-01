@@ -61,7 +61,7 @@ An agent's proposal changes the library only, and never a program. The skill say
 
 ### Three signals start it, and nothing else does
 
-The signals are a repeated correction, a correction that I say holds from now on, and a complaint that agents keep making the same kind of mistake. The agent recognises them by meaning, and no program matches words or counts turns. The first two have a precedent. Antigravity's guide lists "You repeat the same correction" as the sign of a "Standing convention stuck in chat" ([Antigravity][ag-prompting]). The review prompt of Hermes Agent says to "never turn a one-off request into a standing preference" "unless the user marked it general ('always', 'from now on', 'remember')" ([Hermes][hermes-review]).
+The signals are a repeated correction, a correction that I say holds from now on, and a complaint that agents keep making the same kind of mistake. The agent recognises them by meaning, and no program matches words or counts turns. The first two have a precedent. Two vendors name the repeated correction as the moment to write an instruction: Claude Code lists "Anything you've had to correct twice already" ([Claude Code][cc-bp]), and Codex says to "add new rules only after you notice repeated mistakes" ([Codex][codex-bp]). Antigravity's guide lists "You repeat the same correction" as the sign of a "Standing convention stuck in chat" ([Antigravity][ag-prompting]). The review prompt of Hermes Agent says to "never turn a one-off request into a standing preference" "unless the user marked it general ('always', 'from now on', 'remember')" ([Hermes][hermes-review]).
 
 The complaint has no source behind it. It is my own habit: I often ask an agent why it keeps doing something before I have worked out the correction. A complaint names the failure mode and may not say what I want instead, so a fork that has only the complaint writes no lesson and hands over to me, as the section on unattended work below says.
 
@@ -111,11 +111,13 @@ A lesson is worded for any agent that does the work, not for an agent in one cli
 
 | The step | What it leaves out | The file |
 | --- | --- | --- |
-| Decide one change from a finding | Where a new lesson goes, the repair in each case, the exposure levels | `references/lessons.md` |
-| Write into a skill | The shape of a skill file, the first lesson in a skill, a new skill | `references/skills.md` |
-| Write into the instruction file | Its blocks, and what may enter | `references/instruction-file.md` |
-| Write into a hook prompt | The two ways to name a block | `references/hook-prompts.md` |
+| Decide one change from a finding, and word the lesson | Where a new lesson goes, the repair in each case, the exposure levels, the principles of writing a lesson | `references/lessons.md` |
+| Write into a skill | The shape of a skill file, the principles of writing a skill's own text, the first lesson in a skill, a new skill | `references/skills.md` |
+| Write into the instruction file | Its blocks, and the principles of writing in it | `references/instruction-file.md` |
+| Write into a hook prompt | The two ways to name a block, and the principles of writing one | `references/hook-prompts.md` |
 | Open the pull request | The commands, the text, the title | `references/pull-request.md` |
+
+The four files for a kind of text share one outline: the shape of that text, then the principles of writing it. Each principle carries its reason in the words of its source. For a skill the first source is the Agent Skills standard ([best practices][skills-bp]). The instruction file has no standard, so its principles come from the guide of the foundation that keeps the `AGENTS.md` format ([AAIF][aaif-guide]), from the vendors' guides where two agree, and from a study that found such files do "not generally improve task success rates, while increasing inference cost by over 20% on average" ([Gloaguen et al.][agentsmd-study]).
 
 `references/clients.md` is the one file that comes from no step. It holds every fact about a single client, and its sections follow the order of the steps. That keeps the other files the same on every client, and puts everything that a client's next release can break in one place.
 
@@ -216,3 +218,7 @@ The feature is named after the skill, `learn`, and after its shape, a cycle that
 [hermes]: https://github.com/NousResearch/hermes-agent
 [hermes-review]: https://github.com/NousResearch/hermes-agent/blob/main/agent/background_review.py
 [hermes-memory]: https://hermesagent.com/docs/user-guide/features/memory
+[aaif-guide]: https://aaif.io/blog/writing-an-effective-agents-md
+[agentsmd-study]: https://arxiv.org/abs/2602.11988
+[cc-bp]: https://code.claude.com/docs/en/best-practices
+[codex-bp]: https://developers.openai.com/codex/learn/best-practices

@@ -34,12 +34,14 @@ For the step that drafts free-form augmentation. Leave out advice that one vendo
 
 ## The vendors' guides
 
-For `skills.md` and `instruction-file.md`, which say how far each guide counts.
+For `lessons.md`, `skills.md`, `instruction-file.md` and `hook-prompts.md`, whose principles of writing say how far each guide counts.
 
 | The rules of writing | Anthropic | OpenAI | Google |
 | --- | --- | --- | --- |
 | A skill | https://code.claude.com/docs/en/skills and https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md | https://learn.chatgpt.com/docs/build-skills | https://antigravity.google/docs/skills |
-| The instruction file | https://code.claude.com/docs/en/memory | https://learn.chatgpt.com/docs/agent-configuration/agents-md | https://antigravity.google/docs/rules and https://antigravity.google/docs/learn/prompting |
+| The instruction file | https://code.claude.com/docs/en/memory and https://code.claude.com/docs/en/best-practices | https://learn.chatgpt.com/docs/agent-configuration/agents-md and https://developers.openai.com/codex/learn/best-practices | https://antigravity.google/docs/rules and https://antigravity.google/docs/learn/prompting |
+| Text that a hook shows | https://code.claude.com/docs/en/hooks | https://learn.chatgpt.com/docs/hooks | https://antigravity.google/docs/hooks |
+| Prompts for its models | https://code.claude.com/docs/en/best-practices, in its table of advice written for older models | https://developers.openai.com/cookbook/examples/gpt-5/gpt-5_prompting_guide and https://developers.openai.com/cookbook/examples/gpt4-1_prompting_guide | https://ai.google.dev/gemini-api/docs/prompting-strategies |
 
 These pages change. Read the page itself before you rely on it, and do not quote one from memory.
 

@@ -4,6 +4,24 @@ Read this at the step that decides one change from a finding. `SKILL.md` says wh
 
 Two words run through the repairs. An exact condition is one command, one path or one event. A judgment is a matter where the right action depends on the case, such as when to look for a reference first.
 
+## The shape
+
+A lesson is one or two sentences: what to do in a situation, and why. It has no name of its own. It sits as one item of a skill's `## Lessons` list, as one line of a block of the instruction file, or in a resource of a skill.
+
+## Principles of writing
+
+Step 5 of `SKILL.md` says how a lesson is worded. This table gives the reason behind each part of that step, and the two principles that the step leaves out. The sources were read on 1 January 2027. "The standard" is the Agent Skills standard, which `skills.md` links, and `clients.md` lists the vendors' pages.
+
+| Principle | Reason |
+| --- | --- |
+| A lesson is a correction that a failure showed to be missing, never advice given in advance | The standard calls such lines "concrete corrections to mistakes the agent will make without being told otherwise". Two vendors say the same of their instruction files: Claude Code lists "Anything you've had to correct twice already", and Codex says to "add new rules only after you notice repeated mistakes" |
+| Say what to do, and why | The standard: "an agent that understands the purpose behind an instruction makes better context-dependent decisions" |
+| Word an exact condition exactly | The standard asks for exact wording "when operations are fragile, consistency matters, or a specific sequence must be followed" |
+| Keep a judgment as a principle with its reason, and never turn it into a fixed rule | The standard leaves the agent free "when multiple approaches are valid and the task tolerates variation", and says that there explaining why "can be more effective than rigid directives" |
+| Leave the incident out | The standard: "the *approach* should generalize even when individual details are specific" |
+| Use no capitals for emphasis, and no bold | Anthropic's authoring skill calls "writing ALWAYS or NEVER in all caps, or using super rigid structures" a "yellow flag". Claude Code says that emphasis "mostly makes Claude over-apply the rule", and OpenAI that it is "generally not necessary to use all-caps" |
+| Word it for any agent that does the work | This repository's own rule: one text serves every client, so a lesson names no client and no model |
+
 ## Nothing covers the mistake: where the new lesson goes
 
 Ask these in order, and stop at the first yes.
