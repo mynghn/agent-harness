@@ -48,6 +48,7 @@ I can also start the skill by name, on an instruction, on a client's memory note
 | Fork | A copy of the conversation in an agent of its own, where the skill is followed outside my task |
 | Hook prompt | My text for one hook. It names blocks of the instruction file |
 | Reminder | The script that shows a hook prompt when a client runs that hook |
+| Enforced rule | A program that a client runs at a hook and that checks an action in code and can refuse it, whatever the agent read. It is not a written augmentation, and the `learn` skill never writes one |
 | Client's memory | Notes that a client writes for itself, such as Claude Code's auto memory |
 
 ## The decisions, and why
@@ -96,7 +97,9 @@ A lesson moves up one level only after it was missed where it sits, so every mov
 
 A lesson about one exact command, path or event is worded exactly. In a lesson of judgment the right action depends on the case, so it stays a clear but abstract principle with its reason and never becomes an always-rule. The standard says: "Match the specificity of your instructions to the fragility of the task", and that explaining why "can be more effective than rigid directives" ([best practices][skills-bp]). Anthropic's own authoring skill calls "writing ALWAYS or NEVER in all caps, or using super rigid structures" a "yellow flag" ([skill-creator][skill-creator]).
 
-A rule that must hold every time is a different thing: "If a rule must hold every time, make it a hook rather than a prompt instruction" ([Claude Code][cc-features]). Such a rule is code, so it is written with me, and a fork only remarks that one is due.
+A rule that must hold every time is a different thing: "If a rule must hold every time, make it a hook rather than a prompt instruction" ([Claude Code][cc-features]). I call that an enforced rule: a program that a client runs at a hook, which checks an action in code and can refuse it, whether or not the agent followed any text. All three clients have such a hook before a tool call. Codex says a hook "can block an action by returning an explicit denial" ([Codex][codex-hooks]), and Antigravity's runs "Before a tool executes" and can "block a tool call" ([Antigravity][ag-hooks]). On all three a program that fails or times out lets the call through by default, so an enforced rule is strong and not absolute.
+
+An enforced rule fits only an exact condition, such as one command or one path, because code cannot judge a case. It is a program and not text, so the `learn` skill never writes one: in a fork or with me, the agent only says that one is due and which condition it would check. Adding one is ordinary programming work on this repository, and `hooks/README.md` says where a hook program goes. None exists yet.
 
 ### One text for every client
 

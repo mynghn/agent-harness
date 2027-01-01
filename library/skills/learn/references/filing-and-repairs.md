@@ -63,7 +63,7 @@ A lesson is one or two sentences. When any of these holds, free-form augmentatio
 - A lesson needs exceptions to be right.
 - A lesson of judgment sits in the instruction file, is named in a hook prompt, and was still missed. Then a short lesson cannot carry the matter.
 
-An enforced rule is code that a client runs at one exact event. It backs a lesson, which keeps its home. It is written with the user in a live session.
+An enforced rule, as `SKILL.md` defines it, is a program that a client runs at one exact event. It backs a lesson, which keeps its home and its wording. This skill writes none, in a fork or with the user, because it is a program and not text: say that one is due, and name the exact condition it would check.
 
 ## Retiring a lesson
 
