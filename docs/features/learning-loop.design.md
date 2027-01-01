@@ -25,7 +25,7 @@ flowchart TD
 | --- | --- | --- |
 | Notice that a correction is repeated, that I said it holds from now on, or that I complain about a mistake agents keep making | The agent in my session | The `<corrections>` block of `library/AGENTS.md` |
 | Start a fork first, then make the fix | The agent in my session | The same block |
-| Find why the agent fell into the failure mode, and decide one change | The fork | `library/skills/learn/SKILL.md` and `references/filing-and-repairs.md` |
+| Find why the agent fell into the failure mode, and decide one change | The fork | `library/skills/learn/SKILL.md` and `references/lessons.md` |
 | Check that the library still loads, and open a pull request | The fork | `references/pull-request.md`, and `bin/check` |
 | Settle the wording and merge | I | Nothing. No agent merges |
 | Make it live | `bin/sync` | `bin/sync` and `bin/install` |
@@ -83,7 +83,7 @@ A fork's work ends in one of three ways: a pull request, no change with the reas
 
 ### Four findings, and a repair for each
 
-The repair depends on why the agent fell into the failure mode. No written augmentation covered the mistake. Or some existed but was not in context. Or it was in context and not followed. Or it was followed where it does not apply. `references/filing-and-repairs.md` holds the repair for each.
+The repair depends on why the agent fell into the failure mode. No written augmentation covered the mistake. Or some existed but was not in context. Or it was in context and not followed. Or it was followed where it does not apply. `references/lessons.md` holds the repair for each.
 
 ### Five exposure levels in one order
 
@@ -104,6 +104,20 @@ An enforced rule fits only an exact condition, such as one command or one path, 
 ### One text for every client
 
 A lesson is worded for any agent that does the work, not for an agent in one client or on one model. No client gets its own version of a skill, because a second version must be kept in step by hand and a lesson would have two homes. A correction that is only about operating one client stays in that client's memory.
+
+### Each reference file comes from a step of the skill
+
+`SKILL.md` holds the whole workflow, and a reference file holds only what one of its steps leaves out. The step names the file at the point where it is needed, so an agent reads a file when it reaches that step and not before. The standard asks for this: a separate file "works if you tell the agent when to load it" ([best practices][skills-bp]).
+
+| The step | What it leaves out | The file |
+| --- | --- | --- |
+| Decide one change from a finding | Where a new lesson goes, the repair in each case, the exposure levels | `references/lessons.md` |
+| Write into a skill | The shape of a skill file, the first lesson in a skill, a new skill | `references/skills.md` |
+| Write into the instruction file | Its blocks, and what may enter | `references/instruction-file.md` |
+| Write into a hook prompt | The two ways to name a block | `references/hook-prompts.md` |
+| Open the pull request | The commands, the text, the title | `references/pull-request.md` |
+
+`references/clients.md` is the one file that comes from no step. It holds every fact about a single client, and its sections follow the order of the steps. That keeps the other files the same on every client, and puts everything that a client's next release can break in one place.
 
 ### The reminder names blocks at the start of a turn
 
